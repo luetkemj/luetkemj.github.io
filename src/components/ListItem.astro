@@ -1,0 +1,32 @@
+---
+import Category from './Category.astro';
+
+interface Props {
+  path: string;
+  title: string;
+  date?: string;
+  category?: string;
+  external?: boolean;
+  className?: string;
+}
+
+const { path, title, date, category, external = false, className = '' } = Astro.props;
+const classes = date
+  ? `list-item list-item--with-date ${className}`.trim()
+  : `list-item ${className}`.trim();
+---
+
+<li class={classes}>
+  {date && (
+    <span class="list-item__date extrnal">
+      <Category category={category} />
+      {' '}
+      {date}
+    </span>
+  )}
+  {external ? (
+    <a class="list-item__link" href={path}>{title}</a>
+  ) : (
+    <a class="list-item__link" href={path}>{title}</a>
+  )}
+</li>

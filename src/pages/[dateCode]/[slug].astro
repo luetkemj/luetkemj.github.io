@@ -1,0 +1,98 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Category from '../../components/Category.astro';
+import { getPostParams, getDateCode } from '../../utils/dates';
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection('posts');
+
+  // Sort DESC by date (newest first) — matches original Gatsby sort order
+  const sorted = allPosts.sort((a, b) =>
+    String(b.data.date).localeCompare(String(a.data.date))
+  );
+
+  return sorted.map((entry, i) => {
+    const { dateCode, slug } = getPostParams(entry.id);
+
+    // "previous" = newer post (index i-1 in DESC list) → shows LEFT (☜)
+    const prevEntry = i > 0 ? sorted[i - 1] : null;
+    // "next"     = older post (index i+1 in DESC list) → shows RIGHT (☞)
+    const nextEntry = i < sorted.length - 1 ? sorted[i + 1] : null;
+
+    const prevPost = prevEntry
+      ? { ...getPostParams(prevEntry.id), title: prevEntry.data.title }
+      : null;
+    const nextPost = nextEntry
+      ? { ...getPostParams(nextEntry.id), title: nextEntry.data.title }
+      : null;
+
+    return {
+      params: { dateCode, slug },
+      props: { entry, prevPost, nextPost },
+    };
+  });
+}
+
+const { entry, prevPost, nextPost } = Astro.props;
+const { Content } = await entry.render();
+const displayDate = getDateCode(entry.data.date);
+
+// Resolve banner illustration
+function getBannerImage(illustration?: string): string | null {
+  if (!illustration) return null;
+  if (illustration.startsWith('http')) return illustration;
+  if (illustration.startsWith('/')) return illustration;
+  // Simple filename — look in /assets/images/ (src/assets/images → public/assets/images)
+  return `/assets/images/${illustration}`;
+}
+
+const bannerImage = getBannerImage(entry.data.illustration);
+---
+
+<Layout title={entry.data.title}>
+  <div class="blog-template">
+    <div class="blog-template__post">
+      {bannerImage && (
+        <img
+          class="blog-template__banner-image"
+          src={bannerImage}
+          alt=""
+        />
+      )}
+      <div class="blog-template__category">
+        <Category category={entry.data.categories} />
+      </div>
+      <h2 class="blog-template__date">{displayDate}</h2>
+      <h1 class="blog-template__title">{entry.data.title}</h1>
+      <div class="blog-template__content">
+        <Content />
+      </div>
+    </div>
+    <div class="blog-template__postmatter">
+      Replies to{' '}
+      <span class="blog-template__to">
+        luetkemj&nbsp;<Category category={entry.data.categories} />&nbsp;gmail
+      </span>
+    </div>
+  </div>
+
+  <div class="blog-template__nav">
+    <div class="blog-template__nav__previous">
+      {prevPost && (
+        <div>
+          &#9756;<br />
+          <a href={`/${prevPost.dateCode}/${prevPost.slug}`}>{prevPost.title}</a>
+        </div>
+      )}
+    </div>
+    <div class="blog-template__nav__next">
+      {nextPost && (
+        <div>
+          &#9758;<br />
+          <a href={`/${nextPost.dateCode}/${nextPost.slug}`}>{nextPost.title}</a>
+        </div>
+      )}
+    </div>
+  </div>
+</Layout>

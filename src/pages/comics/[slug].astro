@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  const comics = await getCollection('comics');
+  return comics.map((entry) => ({
+    // entry.id includes the .md extension in Astro 4.x content collections
+    params: { slug: entry.id.replace(/\.md$/, '') },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await entry.render();
+const showTitle = entry.data.show_title !== false;
+---
+
+<Layout title={entry.data.title}>
+  <div class="blog-template">
+    <div class="blog-template__post">
+      {showTitle && <h1 class="blog-template__title">{entry.data.title}</h1>}
+      <div class="blog-template__content">
+        <Content />
+      </div>
+    </div>
+  </div>
+</Layout>

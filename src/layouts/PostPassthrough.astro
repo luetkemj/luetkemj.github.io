@@ -1,0 +1,8 @@
+---
+// Passthrough layout for content collection posts.
+// The blog post page ([dateCode]/[slug].astro) handles its own full layout
+// and uses <Content /> for just the markdown body. This stub ensures that
+// `layout: post` in frontmatter resolves without error.
+const { frontmatter } = Astro.props;
+---
+<slot />

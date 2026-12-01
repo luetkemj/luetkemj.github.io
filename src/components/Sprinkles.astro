@@ -1,0 +1,33 @@
+---
+---
+
+<div id="sprinkles" style="position: absolute; z-index: -1;"></div>
+
+<script>
+  const text = 'LUETKEMJ ~ Change ~ Is ~ Good';
+  const chars = text.split('');
+  const container = document.getElementById('sprinkles');
+
+  if (container) {
+    chars.forEach((char) => {
+      const el = document.createElement('div');
+      const fontSize = Math.floor(Math.random() * 86) + 10;
+      const tval = 50;
+      const translateX = Math.floor(Math.random() * (tval * 2 + 1)) - tval;
+      const translateY = Math.floor(Math.random() * (tval * 2 + 1)) - tval;
+      const rotate = Math.floor(Math.random() * 361);
+      const opacity = Math.random() * 0.15 + 0.05;
+
+      el.style.position = 'absolute';
+      el.style.display = 'inline-block';
+      el.style.transition = 'all 1000ms ease-in-out';
+      el.style.fontSize = `${fontSize}px`;
+      el.style.color = '#50E3C2';
+      el.style.transform = `rotate(${rotate}deg) translate(${translateX}vh, ${translateY}vw)`;
+      el.style.opacity = String(opacity);
+      el.textContent = char;
+
+      container.appendChild(el);
+    });
+  }
+</script>

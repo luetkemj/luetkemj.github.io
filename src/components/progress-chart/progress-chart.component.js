@@ -1,7 +1,7 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 
-import './progress-chart.component.scss'
+
 
 export default function Progress({ data, goal }) {
   return (

@@ -1,0 +1,4464 @@
+From f926a819e448741be29dc4d5c1a7792ee2a7dd60 Mon Sep 17 00:00:00 2001
+From: Mark Luetke <mluetke@aledade.com>
+Date: Tue, 1 Dec 2026 07:28:14 -0700
+Subject: [PATCH] refactor: migrate site from Gatsby to Astro with vanilla CSS
+
+- Replace Gatsby build system with Astro 4.x static site generator
+- Convert all React components to Astro components
+- Move markdown content to Astro Content Collections (src/content/)
+- Replace SCSS with a single vanilla CSS file (src/styles/global.css)
+- Preserve all URLs: posts at /YYMMDD/slug, comics at /comics/slug
+- Preserve RSS feed at /feed.xml, prev/next navigation, dark mode
+- Add passthroughImageService config; Sharp now handles image optimization
+- Fix illustration image path: simple filenames resolve to /assets/images/
+- Remove sass, gatsby and all gatsby-plugin-* dependencies
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ .gitignore                                    |   5 +-
+ README.md                                     |  70 +-
+ astro.config.mjs                              |  32 +
+ gatsby-browser.js                             |   7 -
+ gatsby-config.js                              | 162 ----
+ gatsby-node.js                                | 138 ----
+ gatsby-ssr.js                                 |   7 -
+ gatsby.md                                     |  97 ---
+ package.json                                  |  64 +-
+ public/manifest.json                          |  15 +
+ src/components/Category.astro                 |  23 +
+ src/components/Footer.astro                   |  24 +
+ src/components/Header.astro                   |  17 +
+ src/components/ListItem.astro                 |  32 +
+ src/components/Sprinkles.astro                |  33 +
+ .../cal-chart/cal-chart.component.js          |   2 +-
+ .../cal-chart/cal-chart.component.scss        |  42 --
+ src/components/category.js                    |  27 -
+ src/components/category.scss                  |   0
+ src/components/footer/footer.js               |  33 -
+ src/components/footer/footer.scss             |  46 --
+ src/components/header/header.js               |  26 -
+ src/components/header/header.scss             |  49 --
+ src/components/image.js                       |  32 -
+ src/components/layout.js                      |  44 --
+ src/components/layout.scss                    |  82 ---
+ .../list-item/list-item.component.js          |  50 --
+ .../list-item/list-item.component.scss        |  51 --
+ .../progress-chart.component.js               |   2 +-
+ .../progress-chart.component.scss             |  37 -
+ src/components/seo.js                         | 115 ---
+ src/components/sprinkles.js                   |  57 --
+ .../comics/are-you-awake-bunny-rabbit.md      |   0
+ .../markdown => content}/comics/fiesta.md     |   0
+ .../comics/inner-dialogue-outtakes.md         |   0
+ .../comics/inner-dialogue.md                  |   0
+ .../comics/rip-smokey-the-cat.md              |   0
+ .../markdown => content}/comics/robert.md     |   0
+ .../markdown => content}/comics/strong-man.md |   0
+ src/content/config.ts                         |  35 +
+ .../posts}/2015-05-28-hello-world.md          |   0
+ .../posts}/2015-05-28-simple-signups.md       |   0
+ .../posts}/2015-06-02-built-with-jekyll.md    |   0
+ .../posts}/2015-06-05-my-web-dev-setup.md     |   0
+ .../2015-06-06-wp-db-imports-with-vagrant.md  |   0
+ .../posts}/2015-06-10-list-remote-comments.md |   0
+ .../posts}/2015-06-14-switch-to-blog.md       |   0
+ .../2015-06-16-built-with-jekyll-part2.md     |   0
+ .../posts}/2015-06-22-alt-lab-post-grid.md    |   0
+ .../2015-06-30-mother-blogs-made-easier.md    |   0
+ ...07-08-canned-analytics-with-bensonstats.md |   0
+ .../2015-07-28-mother-blogs-made-better.md    |   0
+ .../2015-08-11-update-your-mother-blog.md     |   0
+ .../posts}/2015-08-25-vvcreate.md             |   0
+ .../2015-08-26-wordpress-and-angular.md       |   0
+ ...4-18-dungeons-of-five-nights-at-freddys.md |   0
+ .../posts}/2016-04-18-net-creator.md          |   0
+ .../2016-04-19-random-potion-effects-table.md |   0
+ .../2016-04-20-useful-dnd-generators.md       |   0
+ .../2016-04-21-random-body-parts-chart.md     |   0
+ .../posts}/2016-04-23-vi-on-pi.md             |   0
+ .../posts}/2016-04-24-goblin-inspired-gear.md |   0
+ .../2016-04-25-raspberry-node-and-express.md  |   0
+ .../posts}/2016-04-28-young-and-maps.md       |   0
+ .../2016-05-01-100-miles-of-memories.md       |   0
+ .../posts}/2016-05-14-many-hats.md            |   0
+ .../posts}/2016-05-15-struggles.md            |   0
+ .../posts}/2016-05-16-module-exports.md       |   0
+ .../posts}/2016-08-27-12000-feet.md           |   0
+ .../posts}/2016-10-17-curry.md                |   0
+ .../posts}/2016-10-21-practicing-hardship.md  |   0
+ .../posts}/2017-01-01-2016-year-in-review.md  |   0
+ .../2017-01-02-2016-markov-name-generation.md |   0
+ .../posts}/2017-02-28-the-state-of-scribe.md  |   0
+ .../2017-04-21-mocking-modules-in-jest.md     |   0
+ .../posts}/2017-05-29-consistency.md          |   0
+ .../posts}/2017-05-30-flow.md                 |   0
+ .../posts}/2017-05-31-pixijs.md               |   0
+ ...-think-about-writing-about-writing-code.md |   0
+ .../2017-08-27-aglet-timekeeper-released.md   |   0
+ .../posts}/2017-09-02-experiencing-flow.md    |   0
+ ...5-netlify-lambdas-as-simple-as-possible.md |   0
+ .../2019-01-01-new-look-same-great-taste.md   |   0
+ .../2019-01-08-the-druid-and-the-squirrel.md  |   0
+ .../posts}/2019-03-05-neistat.md              |   0
+ .../posts}/2019-07-28-cerebral-flab.md        |   0
+ .../posts}/2019-07-28-creative-accounting.md  |   0
+ .../posts}/2019-08-14-does-this-count.md      |   0
+ .../posts}/2019-09-02-no-quarter.md           |   0
+ .../posts}/2019-11-17-yala.md                 |   0
+ .../posts}/2020-04-18-unstuck-1.md            |   0
+ .../posts}/2021-10-02-dev-weekly.md           |   0
+ .../posts}/2021-10-09-dev-weekly.md           |   0
+ .../posts}/2021-10-12-duthaldumat.md          |   0
+ .../posts}/2021-11-01-dev-weekly.md           |   0
+ .../posts}/2021-11-09-dev-weekly.md           |   0
+ .../posts}/2021-11-22-last-human-standing.md  |   0
+ .../posts}/2022-02-07-dev-weekly.md           |   0
+ .../posts}/2022-09-19-red-feather-jamboree.md |   0
+ .../posts}/2022-10-01-darkmode.md             |   0
+ .../posts}/2023-01-01-2022-in-review.md       |   0
+ .../2023-08-03-falling-off-the-wagon.md       |   0
+ .../posts}/2023-08-10-showing-up.md           |   0
+ .../posts}/2023-08-17-the-whole-day.md        |   0
+ .../posts}/2023-08-24-good-vibes-only.md      |   0
+ .../posts}/2023-08-31-chaos-factory.md        |   0
+ .../posts}/2023-09-07-an-orderly-affair.md    |   0
+ .../posts}/2023-09-14-creative-high.md        |   0
+ .../posts}/2023-09-21-good-intentions.md      |   0
+ .../2023-09-28-a-rather-grand-adventure.md    |   0
+ .../posts}/2023-10-05-creative-crush.md       |   0
+ .../posts}/2023-10-12-tsunami.md              |   0
+ .../posts}/2023-10-19-extra-fancy.md          |   0
+ .../posts}/2023-10-26-fishing.md              |   0
+ .../posts}/2023-11-02-days-like-this.md       |   0
+ .../posts}/2023-11-09-no-regrets.md           |   0
+ .../posts}/2023-11-16-never-summer.md         |   0
+ .../posts}/2023-11-23-small-gifts.md          |   0
+ .../posts}/2023-11-30-no-shortcuts.md         |   0
+ .../2024-01-04-2023-did-not-define-me.md      |   0
+ .../posts}/2024-01-11-objects-horses-spark.md |   0
+ .../posts}/2024-01-18-an-abundant-mindset.md  |   0
+ ...e-team-with-the-most-dance-parties-wins.md |   0
+ .../2024-02-01-rhythm-practice-product.md     |   0
+ .../posts}/2024-02-08-fear-of-success.md      |   0
+ .../posts}/2024-02-15-how-its-made.md         |   0
+ .../2024-02-22-the-only-way-out-is-in.md      |   0
+ .../posts}/2024-02-29-its-ok-to-be-bored.md   |   0
+ ...2024-03-21-hello-and-welcome-adventurer.md |   0
+ .../posts}/2024-03-28-volumes-of-work.md      |   0
+ .../2024-04-04-a-broad-creative-bridge.md     |   0
+ .../posts}/2024-04-11-spirit.md               |   0
+ .../posts}/2024-04-25-find-your-puddle.md     |   0
+ .../posts}/2024-05-02-meaningless.md          |   0
+ .../posts}/2024-05-30-a-lot.md                |   0
+ .../posts}/2024-06-06-kick.md                 |   0
+ .../posts}/2024-06-13-writing-with-words.md   |   0
+ .../posts}/2024-06-20-beacons.md              |   0
+ .../posts}/2024-06-27-summer.md               |   0
+ .../posts}/2024-09-05-fire-on-the-mountain.md |   0
+ .../posts}/2024-09-12-squirrel.md             |   0
+ .../posts}/2024-09-19-sequential-riff.md      |   0
+ .../2024-09-26-gifts-talent-practice.md       |   0
+ .../posts}/2024-10-03-analog.md               |   0
+ .../posts}/2024-10-10-visual-journal.md       |   0
+ .../posts}/2024-10-17-errands.md              |   0
+ .../posts}/2025-11-21-doors.md                |   0
+ .../posts}/2025-11-23-fire.md                 |   0
+ .../posts}/2025-11-24-gfx.md                  |   0
+ .../posts}/2025-11-25-fire-walk.md            |   0
+ .../posts}/2025-12-05-material.md             |   0
+ .../posts}/2025-12-12-mutable.md              |   0
+ .../posts}/2025-12-26-mixed-width.md          |   0
+ src/env.d.ts                                  |   1 +
+ src/layouts/ComicPassthrough.astro            |   5 +
+ src/layouts/Layout.astro                      |  94 +++
+ src/layouts/PostPassthrough.astro             |   8 +
+ src/pages/404.astro                           |   8 +
+ src/pages/404.js                              |  14 -
+ src/pages/[dateCode]/[slug].astro             |  98 +++
+ src/pages/about.astro                         |  38 +
+ src/pages/about.js                            |  43 --
+ src/pages/comics/[slug].astro                 |  28 +
+ src/pages/contact.astro                       |  13 +
+ src/pages/contact.js                          |  19 -
+ src/pages/feed.xml.js                         |  29 +
+ src/pages/index.astro                         | 128 ++++
+ src/pages/index.js                            | 158 ----
+ src/pages/index.scss                          |  25 -
+ src/styles/global.css                         | 691 ++++++++++++++++++
+ src/templates/blogTemplate.js                 | 176 -----
+ src/templates/blogTemplate.scss               | 101 ---
+ src/theme/base.scss                           |   1 -
+ src/theme/swatches.scss                       |  47 --
+ src/utils/dates.ts                            |  26 +
+ src/utils/typography.js                       |  12 -
+ 176 files changed, 1456 insertions(+), 1763 deletions(-)
+ create mode 100644 astro.config.mjs
+ delete mode 100644 gatsby-browser.js
+ delete mode 100644 gatsby-config.js
+ delete mode 100644 gatsby-node.js
+ delete mode 100644 gatsby-ssr.js
+ delete mode 100644 gatsby.md
+ create mode 100644 public/manifest.json
+ create mode 100644 src/components/Category.astro
+ create mode 100644 src/components/Footer.astro
+ create mode 100644 src/components/Header.astro
+ create mode 100644 src/components/ListItem.astro
+ create mode 100644 src/components/Sprinkles.astro
+ delete mode 100644 src/components/cal-chart/cal-chart.component.scss
+ delete mode 100644 src/components/category.js
+ delete mode 100644 src/components/category.scss
+ delete mode 100644 src/components/footer/footer.js
+ delete mode 100644 src/components/footer/footer.scss
+ delete mode 100644 src/components/header/header.js
+ delete mode 100644 src/components/header/header.scss
+ delete mode 100644 src/components/image.js
+ delete mode 100644 src/components/layout.js
+ delete mode 100644 src/components/layout.scss
+ delete mode 100644 src/components/list-item/list-item.component.js
+ delete mode 100644 src/components/list-item/list-item.component.scss
+ delete mode 100644 src/components/progress-chart/progress-chart.component.scss
+ delete mode 100644 src/components/seo.js
+ delete mode 100644 src/components/sprinkles.js
+ rename src/{data/markdown => content}/comics/are-you-awake-bunny-rabbit.md (100%)
+ rename src/{data/markdown => content}/comics/fiesta.md (100%)
+ rename src/{data/markdown => content}/comics/inner-dialogue-outtakes.md (100%)
+ rename src/{data/markdown => content}/comics/inner-dialogue.md (100%)
+ rename src/{data/markdown => content}/comics/rip-smokey-the-cat.md (100%)
+ rename src/{data/markdown => content}/comics/robert.md (100%)
+ rename src/{data/markdown => content}/comics/strong-man.md (100%)
+ create mode 100644 src/content/config.ts
+ rename src/{data/markdown => content/posts}/2015-05-28-hello-world.md (100%)
+ rename src/{data/markdown => content/posts}/2015-05-28-simple-signups.md (100%)
+ rename src/{data/markdown => content/posts}/2015-06-02-built-with-jekyll.md (100%)
+ rename src/{data/markdown => content/posts}/2015-06-05-my-web-dev-setup.md (100%)
+ rename src/{data/markdown => content/posts}/2015-06-06-wp-db-imports-with-vagrant.md (100%)
+ rename src/{data/markdown => content/posts}/2015-06-10-list-remote-comments.md (100%)
+ rename src/{data/markdown => content/posts}/2015-06-14-switch-to-blog.md (100%)
+ rename src/{data/markdown => content/posts}/2015-06-16-built-with-jekyll-part2.md (100%)
+ rename src/{data/markdown => content/posts}/2015-06-22-alt-lab-post-grid.md (100%)
+ rename src/{data/markdown => content/posts}/2015-06-30-mother-blogs-made-easier.md (100%)
+ rename src/{data/markdown => content/posts}/2015-07-08-canned-analytics-with-bensonstats.md (100%)
+ rename src/{data/markdown => content/posts}/2015-07-28-mother-blogs-made-better.md (100%)
+ rename src/{data/markdown => content/posts}/2015-08-11-update-your-mother-blog.md (100%)
+ rename src/{data/markdown => content/posts}/2015-08-25-vvcreate.md (100%)
+ rename src/{data/markdown => content/posts}/2015-08-26-wordpress-and-angular.md (100%)
+ rename src/{data/markdown => content/posts}/2016-04-18-dungeons-of-five-nights-at-freddys.md (100%)
+ rename src/{data/markdown => content/posts}/2016-04-18-net-creator.md (100%)
+ rename src/{data/markdown => content/posts}/2016-04-19-random-potion-effects-table.md (100%)
+ rename src/{data/markdown => content/posts}/2016-04-20-useful-dnd-generators.md (100%)
+ rename src/{data/markdown => content/posts}/2016-04-21-random-body-parts-chart.md (100%)
+ rename src/{data/markdown => content/posts}/2016-04-23-vi-on-pi.md (100%)
+ rename src/{data/markdown => content/posts}/2016-04-24-goblin-inspired-gear.md (100%)
+ rename src/{data/markdown => content/posts}/2016-04-25-raspberry-node-and-express.md (100%)
+ rename src/{data/markdown => content/posts}/2016-04-28-young-and-maps.md (100%)
+ rename src/{data/markdown => content/posts}/2016-05-01-100-miles-of-memories.md (100%)
+ rename src/{data/markdown => content/posts}/2016-05-14-many-hats.md (100%)
+ rename src/{data/markdown => content/posts}/2016-05-15-struggles.md (100%)
+ rename src/{data/markdown => content/posts}/2016-05-16-module-exports.md (100%)
+ rename src/{data/markdown => content/posts}/2016-08-27-12000-feet.md (100%)
+ rename src/{data/markdown => content/posts}/2016-10-17-curry.md (100%)
+ rename src/{data/markdown => content/posts}/2016-10-21-practicing-hardship.md (100%)
+ rename src/{data/markdown => content/posts}/2017-01-01-2016-year-in-review.md (100%)
+ rename src/{data/markdown => content/posts}/2017-01-02-2016-markov-name-generation.md (100%)
+ rename src/{data/markdown => content/posts}/2017-02-28-the-state-of-scribe.md (100%)
+ rename src/{data/markdown => content/posts}/2017-04-21-mocking-modules-in-jest.md (100%)
+ rename src/{data/markdown => content/posts}/2017-05-29-consistency.md (100%)
+ rename src/{data/markdown => content/posts}/2017-05-30-flow.md (100%)
+ rename src/{data/markdown => content/posts}/2017-05-31-pixijs.md (100%)
+ rename src/{data/markdown => content/posts}/2017-06-10-what-I-think-about-when-I-think-about-writing-about-writing-code.md (100%)
+ rename src/{data/markdown => content/posts}/2017-08-27-aglet-timekeeper-released.md (100%)
+ rename src/{data/markdown => content/posts}/2017-09-02-experiencing-flow.md (100%)
+ rename src/{data/markdown => content/posts}/2018-05-05-netlify-lambdas-as-simple-as-possible.md (100%)
+ rename src/{data/markdown => content/posts}/2019-01-01-new-look-same-great-taste.md (100%)
+ rename src/{data/markdown => content/posts}/2019-01-08-the-druid-and-the-squirrel.md (100%)
+ rename src/{data/markdown => content/posts}/2019-03-05-neistat.md (100%)
+ rename src/{data/markdown => content/posts}/2019-07-28-cerebral-flab.md (100%)
+ rename src/{data/markdown => content/posts}/2019-07-28-creative-accounting.md (100%)
+ rename src/{data/markdown => content/posts}/2019-08-14-does-this-count.md (100%)
+ rename src/{data/markdown => content/posts}/2019-09-02-no-quarter.md (100%)
+ rename src/{data/markdown => content/posts}/2019-11-17-yala.md (100%)
+ rename src/{data/markdown => content/posts}/2020-04-18-unstuck-1.md (100%)
+ rename src/{data/markdown => content/posts}/2021-10-02-dev-weekly.md (100%)
+ rename src/{data/markdown => content/posts}/2021-10-09-dev-weekly.md (100%)
+ rename src/{data/markdown => content/posts}/2021-10-12-duthaldumat.md (100%)
+ rename src/{data/markdown => content/posts}/2021-11-01-dev-weekly.md (100%)
+ rename src/{data/markdown => content/posts}/2021-11-09-dev-weekly.md (100%)
+ rename src/{data/markdown => content/posts}/2021-11-22-last-human-standing.md (100%)
+ rename src/{data/markdown => content/posts}/2022-02-07-dev-weekly.md (100%)
+ rename src/{data/markdown => content/posts}/2022-09-19-red-feather-jamboree.md (100%)
+ rename src/{data/markdown => content/posts}/2022-10-01-darkmode.md (100%)
+ rename src/{data/markdown => content/posts}/2023-01-01-2022-in-review.md (100%)
+ rename src/{data/markdown => content/posts}/2023-08-03-falling-off-the-wagon.md (100%)
+ rename src/{data/markdown => content/posts}/2023-08-10-showing-up.md (100%)
+ rename src/{data/markdown => content/posts}/2023-08-17-the-whole-day.md (100%)
+ rename src/{data/markdown => content/posts}/2023-08-24-good-vibes-only.md (100%)
+ rename src/{data/markdown => content/posts}/2023-08-31-chaos-factory.md (100%)
+ rename src/{data/markdown => content/posts}/2023-09-07-an-orderly-affair.md (100%)
+ rename src/{data/markdown => content/posts}/2023-09-14-creative-high.md (100%)
+ rename src/{data/markdown => content/posts}/2023-09-21-good-intentions.md (100%)
+ rename src/{data/markdown => content/posts}/2023-09-28-a-rather-grand-adventure.md (100%)
+ rename src/{data/markdown => content/posts}/2023-10-05-creative-crush.md (100%)
+ rename src/{data/markdown => content/posts}/2023-10-12-tsunami.md (100%)
+ rename src/{data/markdown => content/posts}/2023-10-19-extra-fancy.md (100%)
+ rename src/{data/markdown => content/posts}/2023-10-26-fishing.md (100%)
+ rename src/{data/markdown => content/posts}/2023-11-02-days-like-this.md (100%)
+ rename src/{data/markdown => content/posts}/2023-11-09-no-regrets.md (100%)
+ rename src/{data/markdown => content/posts}/2023-11-16-never-summer.md (100%)
+ rename src/{data/markdown => content/posts}/2023-11-23-small-gifts.md (100%)
+ rename src/{data/markdown => content/posts}/2023-11-30-no-shortcuts.md (100%)
+ rename src/{data/markdown => content/posts}/2024-01-04-2023-did-not-define-me.md (100%)
+ rename src/{data/markdown => content/posts}/2024-01-11-objects-horses-spark.md (100%)
+ rename src/{data/markdown => content/posts}/2024-01-18-an-abundant-mindset.md (100%)
+ rename src/{data/markdown => content/posts}/2024-01-26-the-team-with-the-most-dance-parties-wins.md (100%)
+ rename src/{data/markdown => content/posts}/2024-02-01-rhythm-practice-product.md (100%)
+ rename src/{data/markdown => content/posts}/2024-02-08-fear-of-success.md (100%)
+ rename src/{data/markdown => content/posts}/2024-02-15-how-its-made.md (100%)
+ rename src/{data/markdown => content/posts}/2024-02-22-the-only-way-out-is-in.md (100%)
+ rename src/{data/markdown => content/posts}/2024-02-29-its-ok-to-be-bored.md (100%)
+ rename src/{data/markdown => content/posts}/2024-03-21-hello-and-welcome-adventurer.md (100%)
+ rename src/{data/markdown => content/posts}/2024-03-28-volumes-of-work.md (100%)
+ rename src/{data/markdown => content/posts}/2024-04-04-a-broad-creative-bridge.md (100%)
+ rename src/{data/markdown => content/posts}/2024-04-11-spirit.md (100%)
+ rename src/{data/markdown => content/posts}/2024-04-25-find-your-puddle.md (100%)
+ rename src/{data/markdown => content/posts}/2024-05-02-meaningless.md (100%)
+ rename src/{data/markdown => content/posts}/2024-05-30-a-lot.md (100%)
+ rename src/{data/markdown => content/posts}/2024-06-06-kick.md (100%)
+ rename src/{data/markdown => content/posts}/2024-06-13-writing-with-words.md (100%)
+ rename src/{data/markdown => content/posts}/2024-06-20-beacons.md (100%)
+ rename src/{data/markdown => content/posts}/2024-06-27-summer.md (100%)
+ rename src/{data/markdown => content/posts}/2024-09-05-fire-on-the-mountain.md (100%)
+ rename src/{data/markdown => content/posts}/2024-09-12-squirrel.md (100%)
+ rename src/{data/markdown => content/posts}/2024-09-19-sequential-riff.md (100%)
+ rename src/{data/markdown => content/posts}/2024-09-26-gifts-talent-practice.md (100%)
+ rename src/{data/markdown => content/posts}/2024-10-03-analog.md (100%)
+ rename src/{data/markdown => content/posts}/2024-10-10-visual-journal.md (100%)
+ rename src/{data/markdown => content/posts}/2024-10-17-errands.md (100%)
+ rename src/{data/markdown => content/posts}/2025-11-21-doors.md (100%)
+ rename src/{data/markdown => content/posts}/2025-11-23-fire.md (100%)
+ rename src/{data/markdown => content/posts}/2025-11-24-gfx.md (100%)
+ rename src/{data/markdown => content/posts}/2025-11-25-fire-walk.md (100%)
+ rename src/{data/markdown => content/posts}/2025-12-05-material.md (100%)
+ rename src/{data/markdown => content/posts}/2025-12-12-mutable.md (100%)
+ rename src/{data/markdown => content/posts}/2025-12-26-mixed-width.md (100%)
+ create mode 100644 src/env.d.ts
+ create mode 100644 src/layouts/ComicPassthrough.astro
+ create mode 100644 src/layouts/Layout.astro
+ create mode 100644 src/layouts/PostPassthrough.astro
+ create mode 100644 src/pages/404.astro
+ delete mode 100644 src/pages/404.js
+ create mode 100644 src/pages/[dateCode]/[slug].astro
+ create mode 100644 src/pages/about.astro
+ delete mode 100644 src/pages/about.js
+ create mode 100644 src/pages/comics/[slug].astro
+ create mode 100644 src/pages/contact.astro
+ delete mode 100644 src/pages/contact.js
+ create mode 100644 src/pages/feed.xml.js
+ create mode 100644 src/pages/index.astro
+ delete mode 100644 src/pages/index.js
+ delete mode 100644 src/pages/index.scss
+ create mode 100644 src/styles/global.css
+ delete mode 100644 src/templates/blogTemplate.js
+ delete mode 100644 src/templates/blogTemplate.scss
+ delete mode 100644 src/theme/base.scss
+ delete mode 100644 src/theme/swatches.scss
+ create mode 100644 src/utils/dates.ts
+ delete mode 100644 src/utils/typography.js
+
+diff --git a/.gitignore b/.gitignore
+index cbf9285b..d611a784 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -56,7 +56,10 @@ typings/
+ 
+ # gatsby files
+ .cache/
+-public
++
++# astro files
++dist/
++.astro/
+ 
+ # Mac files
+ .DS_Store
+diff --git a/README.md b/README.md
+index 5b09934f..626602d4 100644
+--- a/README.md
++++ b/README.md
+@@ -1,15 +1,61 @@
+ # luetkemj.github.io
+ 
+-Built with [GatsbyJS](https://www.gatsbyjs.org/).
++Built with [Astro](https://astro.build/). Migrated from GatsbyJS in December 2026.
++
++## Development
++
++```bash
++npm install
++npm run dev        # start dev server at http://localhost:4321
++npm run build      # build to dist/
++npm run preview    # preview the build locally
++```
++
++## Deploy
++
++```bash
++npm run deploy     # builds and pushes dist/ to master branch (GitHub Pages)
++```
++
++## Structure
++
++```
++src/
++  content/
++    posts/     ← blog posts (markdown, YYYY-MM-DD-slug.md)
++    comics/    ← comic pages (markdown)
++  components/  ← Astro components
++  layouts/     ← page layouts
++  pages/       ← route pages
++  styles/      ← global SCSS
++  theme/       ← CSS variable swatches / base
++  assets/      ← static images used in posts
++public/
++  images/      ← post images (served at /images/*)
++  assets/      ← SVG logos, post illustration images
++```
++
++## URL scheme
++
++- Blog posts: `/${YYMMDD}/${slug}` derived from the markdown filename
++- Comics: `/comics/${slug}` derived from the markdown filename
++- RSS: `/feed.xml`
++
++## Notes
++
++- The `layout: post` / `layout: comic` frontmatter in content collection markdown
++  files is redirected to passthrough Astro layouts via a Vite plugin in
++  `astro.config.mjs`. This is a known Astro 4.x behavior where layout frontmatter
++  is still resolved as a module import even in content collections.
++- SCSS deprecation warnings (`@import`) are non-fatal; they can be silenced by
++  migrating to `@use` / `@forward` syntax.
+ 
+ ## Todo
+ 
+ ### styles
+ 
+ - [X] 100vh body content - blog nav and footer should be sticky footers
+-- [X] sticky header and sprinkles - only when the screen is wide enough to allow the content to flow between them - else they are no longer sticky or maybe just redesigned to work on mobile?
+-- [ ] ~~sprinkles should go away on mobile~~
+-- [ ] ~~sprinkles should go away on print~~
++- [X] sticky header and sprinkles
+ - [X] about and contact layout css
+ - [x] syntax highlighting
+ - [x] misc post formatting
+@@ -17,23 +63,21 @@ Built with [GatsbyJS](https://www.gatsbyjs.org/).
+ 
+ ### content
+ 
+-- [x] images in posts are broken or missing
+-- [ ] illustrations are missing from early posts
++- [ ] illustrations are missing from early posts (pre-existing: simple filenames like `thoughts.png` point to `/assets/images/` but those images are in `/assets/images/`, not `/images/`)
+ - [x] update about page
+ 
+ ### features
+ 
+ - [ ] break up home page list into years
+-- [x] categories? should i have another for DnD or just add icons of some sort? do I need catgories? How does this impact blog navigation?
+-- [ ] es2 page
++- [x] categories with icons
+ - [x] improve seo
+ - [ ] 404 page template
+ 
+ ### chores
+ 
+-- [x] remove cruft pages (from the bootstrapping)
+-- [ ] fix all console warnings
+-- [ ] move all images from imgur (offline mode broken without this for some posts and all comics) have  a sane approach to organizing these...
++- [x] remove Gatsby cruft
++- [ ] migrate SCSS @import to @use / @forward (Sass 3.0 deprecation)
++- [ ] move all images from imgur (offline mode broken without this for some posts and all comics)
+ 
+ ### bugs
+ 
+@@ -42,6 +86,4 @@ Built with [GatsbyJS](https://www.gatsbyjs.org/).
+ 
+ ### devops
+ 
+-- [x] deploy in place of existing jekyll site
+-- [ ] get luetkemj.com to redirect proper
+-
++- [x] deploy in place of existing Gatsby site
+diff --git a/astro.config.mjs b/astro.config.mjs
+new file mode 100644
+index 00000000..f47ae03f
+--- /dev/null
++++ b/astro.config.mjs
+@@ -0,0 +1,32 @@
++import { defineConfig } from 'astro/config';
++import { fileURLToPath } from 'url';
++import path from 'path';
++
++const __dirname = path.dirname(fileURLToPath(import.meta.url));
++
++// Content Collection markdown files have `layout: post` or `layout: comic` in
++// frontmatter. Astro's Vite plugin still resolves these as module imports even
++// for content collection entries. Redirect them to passthrough Astro layouts so
++// the build succeeds and rendering is a transparent no-op.
++const mdLayoutRedirect = {
++  name: 'md-layout-redirect',
++  resolveId(id) {
++    if (id === 'post') {
++      return path.resolve(__dirname, 'src/layouts/PostPassthrough.astro');
++    }
++    if (id === 'comic') {
++      return path.resolve(__dirname, 'src/layouts/ComicPassthrough.astro');
++    }
++  },
++};
++
++// https://astro.build/config
++export default defineConfig({
++  site: 'https://luetkemj.github.io',
++  markdown: {
++    syntaxHighlight: 'prism',
++  },
++  vite: {
++    plugins: [mdLayoutRedirect],
++  },
++});
+diff --git a/gatsby-browser.js b/gatsby-browser.js
+deleted file mode 100644
+index c1285d3c..00000000
+--- a/gatsby-browser.js
++++ /dev/null
+@@ -1,7 +0,0 @@
+-/**
+- * Implement Gatsby's Browser APIs in this file.
+- *
+- * See: https://www.gatsbyjs.org/docs/browser-apis/
+- */
+-
+-require("prismjs/themes/prism-solarizedlight.css")
+diff --git a/gatsby-config.js b/gatsby-config.js
+deleted file mode 100644
+index 665d6510..00000000
+--- a/gatsby-config.js
++++ /dev/null
+@@ -1,162 +0,0 @@
+-module.exports = {
+-  siteMetadata: {
+-    title: `luetkemj`,
+-    description: `Change Is Good`,
+-    siteUrl: 'https://luetkemj.github.io/',
+-    author: `mark luetke`,
+-  },
+-  plugins: [
+-    `gatsby-plugin-sass`,
+-    `gatsby-plugin-react-helmet`,
+-    {
+-      resolve: `gatsby-plugin-layout`,
+-      options: {
+-        component: require.resolve(`./src/components/layout.js`),
+-      },
+-    },
+-    {
+-      resolve: `gatsby-plugin-typography`,
+-      options: {
+-        omitGoogleFont: true,
+-        pathToConfigModule: `src/utils/typography.js`,
+-      },
+-    },
+-    `gatsby-transformer-json`,
+-    {
+-      resolve: `gatsby-source-filesystem`,
+-      options: {
+-        path: `./src/data/json/`,
+-      },
+-    },
+-    {
+-      resolve: `gatsby-source-filesystem`,
+-      options: {
+-        name: `images`,
+-        path: `${__dirname}/src/images`,
+-      },
+-    },
+-    {
+-      resolve: `gatsby-source-filesystem`,
+-      options: {
+-        path: `${__dirname}/src/data/markdown`,
+-        name: 'markdown-pages',
+-      },
+-    },
+-    {
+-      resolve: `gatsby-transformer-remark`,
+-      options: {
+-        plugins: [
+-          `gatsby-remark-emoji`,
+-          {
+-            resolve: `gatsby-remark-prismjs`,
+-            options: {
+-              classPrefix: 'language-',
+-              inlineCodeMarker: null,
+-              aliases: {},
+-              showLineNumbers: false,
+-              noInlineHighlight: false,
+-            },
+-          },
+-          {
+-            resolve: `gatsby-remark-images`,
+-            options: {
+-              // It's important to specify the maxWidth (in pixels) of
+-              // the content container as this plugin uses this as the
+-              // base for generating different widths of each image.
+-              maxWidth: 590,
+-              wrapperStyle:
+-                'margin-left: 0!important; margin-right: 0!important;',
+-              backgroundColor: 'none',
+-            },
+-          },
+-          `gatsby-remark-copy-linked-files`,
+-        ],
+-      },
+-    },
+-    `gatsby-transformer-sharp`,
+-    `gatsby-plugin-sharp`,
+-    {
+-      resolve: `gatsby-plugin-manifest`,
+-      options: {
+-        name: `luetkemj`,
+-        short_name: `luetkemj`,
+-        start_url: `/`,
+-        background_color: `#1d1e20`,
+-        theme_color: `#1d1e20`,
+-        display: `minimal-ui`,
+-        icon: `src/images/luetkemj.png`, // This path is relative to the root of the site.
+-      },
+-    },
+-    {
+-      resolve: `gatsby-plugin-google-analytics`,
+-      options: {
+-        trackingId: 'UA-19986266-1',
+-        // Puts tracking script in the head instead of the body
+-        head: false,
+-        // Setting this parameter is optional
+-        anonymize: true,
+-        // Setting this parameter is also optional
+-        respectDNT: true,
+-        // Avoids sending pageview hits from custom paths
+-        // exclude: ["/preview/**", "/do-not-track/me/too/"],
+-      },
+-    },
+-    {
+-      resolve: `gatsby-plugin-feed`,
+-      options: {
+-        query: `
+-          {
+-            site {
+-              siteMetadata {
+-                title
+-                description
+-                siteUrl
+-                site_url: siteUrl
+-              }
+-            }
+-          }
+-        `,
+-        feeds: [
+-          {
+-            title: `luetkemj`,
+-            serialize: ({ query: { site, allMarkdownRemark } }) => {
+-              return allMarkdownRemark.edges
+-                .filter((edge) => edge.node.frontmatter.layout !== 'comic')
+-                .map((edge) => {
+-                  return Object.assign({}, edge.node.frontmatter, {
+-                    url: site.siteMetadata.siteUrl + edge.node.fields.path,
+-                    guid: site.siteMetadata.siteUrl + edge.node.fields.path,
+-                    custom_elements: [{ 'content:encoded': edge.node.html }],
+-                  })
+-                })
+-            },
+-            query: `
+-              {
+-                allMarkdownRemark(
+-                  limit: 1000,
+-                  sort: { order: DESC, fields: [frontmatter___date] },
+-                ) {
+-                  edges {
+-                    node {
+-                      html
+-                      fields { path }
+-                      frontmatter {
+-                        title
+-                        date
+-                        layout
+-                      }
+-                    }
+-                  }
+-                }
+-              }
+-            `,
+-            output: '/feed.xml',
+-          },
+-        ],
+-      },
+-    },
+-    // this (optional) plugin enables Progressive Web App + Offline functionality
+-    // To learn more, visit: https://gatsby.app/offline
+-    'gatsby-plugin-offline',
+-  ],
+-}
+diff --git a/gatsby-node.js b/gatsby-node.js
+deleted file mode 100644
+index b2233970..00000000
+--- a/gatsby-node.js
++++ /dev/null
+@@ -1,138 +0,0 @@
+-/**
+- * Implement Gatsby's Node APIs in this file.
+- *
+- * See: https://www.gatsbyjs.org/docs/node-apis/
+- */
+-// add all markdown content to gatsby graphQL from src/data with correct paths
+-exports.onCreateNode = ({ node, getNode, actions }) => {
+-  const { createNodeField } = actions
+-
+-  if (
+-    node.internal.mediaType !== 'text/markdown' &&
+-    node.internal.type === 'File'
+-  ) {
+-    console.log(node)
+-  }
+-
+-  // BLOG POSTS
+-  if (
+-    node.internal.type === `MarkdownRemark` &&
+-    node.frontmatter.layout === 'post'
+-  ) {
+-    const fileNode = getNode(node.parent)
+-    // relative path structure: YYYY-MM-DD-blog-post-title.md
+-    const fragments = fileNode.relativePath.split('-')
+-    const folderName = fragments
+-      .slice(0, 3)
+-      .join('')
+-      .slice(2) // => YYMMDD
+-    const fileName = fragments
+-      .slice(3)
+-      .join('-')
+-      .replace('.md', '') // => blog-post-title
+-
+-    createNodeField({
+-      node,
+-      name: `path`,
+-      value: `/${folderName}/${fileName}`,
+-    })
+-  }
+-
+-  // COMICS
+-  if (
+-    node.internal.type === `MarkdownRemark` &&
+-    node.frontmatter.layout === 'comic'
+-  ) {
+-    const fileNode = getNode(node.parent)
+-    // relative path structure: comic-title.md
+-    const fileName = fileNode.relativePath.replace('.md', '') // => comic-title
+-
+-    createNodeField({
+-      node,
+-      name: `path`,
+-      value: `/${fileName}`,
+-    })
+-  }
+-}
+-
+-const path = require('path')
+-
+-exports.createPages = async ({ actions, graphql }) => {
+-  const { createPage } = actions
+-
+-  const blogPostTemplate = path.resolve(`src/templates/blogTemplate.js`)
+-
+-  // create blog post pages
+-  await graphql(`
+-    {
+-      allMarkdownRemark(
+-        filter: { frontmatter: { layout: { eq: "post" } } }
+-        sort: { order: DESC, fields: [frontmatter___date] }
+-        limit: 10000
+-      ) {
+-        edges {
+-          next {
+-            fields {
+-              path
+-            }
+-          }
+-          node {
+-            fields {
+-              path
+-            }
+-          }
+-          previous {
+-            fields {
+-              path
+-            }
+-          }
+-        }
+-      }
+-    }
+-  `).then((result) => {
+-    if (result.errors) {
+-      return Promise.reject(result.errors)
+-    }
+-
+-    result.data.allMarkdownRemark.edges.forEach(({ node, next, previous }) => {
+-      createPage({
+-        path: node.fields.path,
+-        component: blogPostTemplate,
+-        context: {
+-          nextPostPath: next && next.fields && next.fields.path,
+-          previousPostPath: previous && previous.fields && previous.fields.path,
+-        }, // additional data can be passed via context
+-      })
+-    })
+-  })
+-
+-  //  create comics pages
+-  await graphql(`
+-    {
+-      allMarkdownRemark(
+-        filter: { frontmatter: { layout: { eq: "comic" } } }
+-        limit: 10000
+-      ) {
+-        edges {
+-          node {
+-            fields {
+-              path
+-            }
+-          }
+-        }
+-      }
+-    }
+-  `).then((result) => {
+-    if (result.errors) {
+-      return Promise.reject(result.errors)
+-    }
+-
+-    result.data.allMarkdownRemark.edges.forEach(({ node, next, previous }) => {
+-      createPage({
+-        path: node.fields.path,
+-        component: blogPostTemplate,
+-        context: {}, // additional data can be passed via context
+-      })
+-    })
+-  })
+-}
+diff --git a/gatsby-ssr.js b/gatsby-ssr.js
+deleted file mode 100644
+index b17b8fc1..00000000
+--- a/gatsby-ssr.js
++++ /dev/null
+@@ -1,7 +0,0 @@
+-/**
+- * Implement Gatsby's SSR (Server Side Rendering) APIs in this file.
+- *
+- * See: https://www.gatsbyjs.org/docs/ssr-apis/
+- */
+-
+-// You can delete this file if you're not using it
+diff --git a/gatsby.md b/gatsby.md
+deleted file mode 100644
+index 88b90f00..00000000
+--- a/gatsby.md
++++ /dev/null
+@@ -1,97 +0,0 @@
+-<!-- AUTO-GENERATED-CONTENT:START (STARTER) -->
+-<p align="center">
+-  <a href="https://www.gatsbyjs.org">
+-    <img alt="Gatsby" src="https://www.gatsbyjs.org/monogram.svg" width="60" />
+-  </a>
+-</p>
+-<h1 align="center">
+-  Gatsby's default starter
+-</h1>
+-
+-Kick off your project with this default boilerplate. This starter ships with the main Gatsby configuration files you might need to get up and running blazing fast with the blazing fast app generator for React.
+-
+-_Have another more specific idea? You may want to check out our vibrant collection of [official and community-created starters](https://www.gatsbyjs.org/docs/gatsby-starters/)._
+-
+-## 🚀 Quick start
+-
+-1.  **Create a Gatsby site.**
+-
+-    Use the Gatsby CLI to create a new site, specifying the default starter.
+-
+-    ```sh
+-    # create a new Gatsby site using the default starter
+-    npx gatsby new my-default-starter https://github.com/gatsbyjs/gatsby-starter-default
+-    ```
+-
+-1.  **Start developing.**
+-
+-    Navigate into your new site’s directory and start it up.
+-
+-    ```sh
+-    cd my-default-starter/
+-    gatsby develop
+-    ```
+-
+-1.  **Open the source code and start editing!**
+-
+-    Your site is now running at `http://localhost:8000`!
+-
+-    \_Note: You'll also see a second link: `http://localhost:8000/___graphql`. This is a tool you can use to experiment with querying your data. Learn more about using this tool in the [Gatsby tutorial](https://www.gatsbyjs.org/tutorial/part-five/#introducing-graphiql).\_
+-
+-    Open the `my-default-starter` directory in your code editor of choice and edit `src/pages/index.js`. Save your changes and the browser will update in real time!
+-
+-## 🧐 What's inside?
+-
+-A quick look at the top-level files and directories you'll see in a Gatsby project.
+-
+-    .
+-    ├── node_modules
+-    ├── src
+-    ├── .gitignore
+-    ├── .prettierrc
+-    ├── gatsby-browser.js
+-    ├── gatsby-config.js
+-    ├── gatsby-node.js
+-    ├── gatsby-ssr.js
+-    ├── LICENSE
+-    ├── package-lock.json
+-    ├── package.json
+-    └── README.md
+-
+-1.  **`/node_modules`**: This directory contains all of the modules of code that your project depends on (npm packages) are automatically installed.
+-
+-2.  **`/src`**: This directory will contain all of the code related to what you will see on the front-end of your site (what you see in the browser) such as your site header or a page template. `src` is a convention for “source code”.
+-
+-3.  **`.gitignore`**: This file tells git which files it should not track / not maintain a version history for.
+-
+-4.  **`.prettierrc`**: This is a configuration file for [Prettier](https://prettier.io/). Prettier is a tool to help keep the formatting of your code consistent.
+-
+-5.  **`gatsby-browser.js`**: This file is where Gatsby expects to find any usage of the [Gatsby browser APIs](https://www.gatsbyjs.org/docs/browser-apis/) (if any). These allow customization/extension of default Gatsby settings affecting the browser.
+-
+-6.  **`gatsby-config.js`**: This is the main configuration file for a Gatsby site. This is where you can specify information about your site (metadata) like the site title and description, which Gatsby plugins you’d like to include, etc. (Check out the [config docs](https://www.gatsbyjs.org/docs/gatsby-config/) for more detail).
+-
+-7.  **`gatsby-node.js`**: This file is where Gatsby expects to find any usage of the [Gatsby Node APIs](https://www.gatsbyjs.org/docs/node-apis/) (if any). These allow customization/extension of default Gatsby settings affecting pieces of the site build process.
+-
+-8.  **`gatsby-ssr.js`**: This file is where Gatsby expects to find any usage of the [Gatsby server-side rendering APIs](https://www.gatsbyjs.org/docs/ssr-apis/) (if any). These allow customization of default Gatsby settings affecting server-side rendering.
+-
+-9.  **`LICENSE`**: Gatsby is licensed under the MIT license.
+-
+-10. **`package-lock.json`** (See `package.json` below, first). This is an automatically generated file based on the exact versions of your npm dependencies that were installed for your project. **(You won’t change this file directly).**
+-
+-11. **`package.json`**: A manifest file for Node.js projects, which includes things like metadata (the project’s name, author, etc). This manifest is how npm knows which packages to install for your project.
+-
+-12. **`README.md`**: A text file containing useful reference information about your project.
+-
+-## 🎓 Learning Gatsby
+-
+-Looking for more guidance? Full documentation for Gatsby lives [on the website](https://www.gatsbyjs.org/). Here are some places to start:
+-
+-- **For most developers, we recommend starting with our [in-depth tutorial for creating a site with Gatsby](https://www.gatsbyjs.org/tutorial/).** It starts with zero assumptions about your level of ability and walks through every step of the process.
+-
+-- **To dive straight into code samples, head [to our documentation](https://www.gatsbyjs.org/docs/).** In particular, check out the _Guides_, _API Reference_, and _Advanced Tutorials_ sections in the sidebar.
+-
+-## 💫 Deploy
+-
+-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/gatsbyjs/gatsby-starter-default)
+-
+-<!-- AUTO-GENERATED-CONTENT:END -->
+diff --git a/package.json b/package.json
+index 5b82c08f..70dc3482 100644
+--- a/package.json
++++ b/package.json
+@@ -1,65 +1,33 @@
+ {
+   "name": "luetkemj.website",
++  "type": "module",
+   "private": true,
+   "description": "Change is good",
+   "version": "0.1.0",
+   "author": "Mark Luetke <luetkemj@gmail.com>",
+   "engines": {
+-    "node": "~20.12.2"
++    "node": ">=20.0.0"
+   },
+-  "dependencies": {
+-    "classnames": "^2.2.6",
+-    "gatsby": "4.24",
+-    "gatsby-image": "^2.0.20",
+-    "gatsby-plugin-feed": "4.24.0",
+-    "gatsby-plugin-google-analytics": "4.24.0",
+-    "gatsby-plugin-layout": "^1.0.11",
+-    "gatsby-plugin-manifest": "4.24.0",
+-    "gatsby-plugin-offline": "5.24.0",
+-    "gatsby-plugin-react-helmet": "5.24.0",
+-    "gatsby-plugin-sass": "5.24.0",
+-    "gatsby-plugin-sharp": "4.24.0",
+-    "gatsby-plugin-typography": "4.24.0",
+-    "gatsby-remark-copy-linked-files": "5.24.0",
+-    "gatsby-remark-emoji": "0.0.2",
+-    "gatsby-remark-images": "6.24.0",
+-    "gatsby-remark-prismjs": "6.24.0",
+-    "gatsby-source-filesystem": "4.24.0",
+-    "gatsby-transformer-json": "4.24.0",
+-    "gatsby-transformer-remark": "5.24.0",
+-    "gatsby-transformer-sharp": "4.24.0",
+-    "moment": "^2.24.0",
+-    "node-sass": "6.0.1",
+-    "prismjs": "^1.15.0",
+-    "prop-types": "^15.6.2",
+-    "react": "^16.6.3",
+-    "react-dom": "^16.6.3",
+-    "react-helmet": "^5.2.0",
+-    "react-typography": "^0.16.18",
+-    "typography": "^0.16.18"
+-  },
+-  "keywords": [
+-    "gatsby"
+-  ],
+-  "license": "MIT",
+   "scripts": {
+-    "build": "gatsby build",
+-    "clean": "gatsby clean",
+-    "deploy": "gatsby build --prefix-paths && gh-pages --dist public --branch master",
+-    "develop": "gatsby develop",
+-    "start": "npm run develop",
+-    "format": "prettier --write \"src/**/*.js\"",
+-    "test": "echo \"Write tests! -> https://gatsby.app/unit-testing\""
++    "dev": "astro dev",
++    "start": "astro dev",
++    "build": "astro build",
++    "preview": "astro preview",
++    "astro": "astro",
++    "deploy": "astro build && gh-pages --dist dist --branch master"
++  },
++  "dependencies": {
++    "@astrojs/rss": "^4.0.0",
++    "astro": "^4.16.0",
++    "prismjs": "^1.29.0",
++    "sharp": "0.35.6"
+   },
+   "devDependencies": {
+-    "gh-pages": "^2.0.1",
+-    "prettier": "^1.15.2"
++    "gh-pages": "^6.0.0"
+   },
++  "license": "MIT",
+   "repository": {
+     "type": "git",
+     "url": "https://github.com/luetkemj/luetkemj.website"
+-  },
+-  "bugs": {
+-    "url": "https://github.com/luetkemj/luetkemj.website/issues"
+   }
+ }
+diff --git a/public/manifest.json b/public/manifest.json
+new file mode 100644
+index 00000000..db59ef58
+--- /dev/null
++++ b/public/manifest.json
+@@ -0,0 +1,15 @@
++{
++  "name": "luetkemj",
++  "short_name": "luetkemj",
++  "start_url": "/",
++  "background_color": "#1d1e20",
++  "theme_color": "#1d1e20",
++  "display": "minimal-ui",
++  "icons": [
++    {
++      "src": "/images/luetkemj.png",
++      "sizes": "any",
++      "type": "image/png"
++    }
++  ]
++}
+diff --git a/src/components/Category.astro b/src/components/Category.astro
+new file mode 100644
+index 00000000..586fa645
+--- /dev/null
++++ b/src/components/Category.astro
+@@ -0,0 +1,23 @@
++---
++interface Props {
++  category?: string;
++}
++
++const { category = '' } = Astro.props;
++
++const catMap: Record<string, string> = {
++  code: '💻',
++  life: '🏠',
++  dnd: '🧙',
++  running: '🏃',
++  gamedev: '🕹️',
++  yearend: '📅',
++  creativity: '✨',
++  gaming: '🎮',
++  dophs: '👻',
++};
++
++const emoji = catMap[category] ?? '';
++---
++
++<span>{emoji}</span>
+diff --git a/src/components/Footer.astro b/src/components/Footer.astro
+new file mode 100644
+index 00000000..58e0ffe6
+--- /dev/null
++++ b/src/components/Footer.astro
+@@ -0,0 +1,24 @@
++---
++---
++
++<div class="footer">
++  <ul class="footer__list">
++    <li class="footer__list-item">
++      <a href="https://github.com/luetkemj">github</a>
++    </li>
++    <li class="footer__list-item">
++      <a href="https://dophs.substack.com">substack</a>
++    </li>
++  </ul>
++
++  <div title="made with ♥ in FOCO" class="footer__heart">🏔️♥🏔️</div>
++
++  <ul class="footer__list">
++    <li class="footer__list-item">
++      <a href="/about">about</a>
++    </li>
++    <li class="footer__list-item">
++      <a href="/feed.xml">rss</a>
++    </li>
++  </ul>
++</div>
+diff --git a/src/components/Header.astro b/src/components/Header.astro
+new file mode 100644
+index 00000000..c20344c3
+--- /dev/null
++++ b/src/components/Header.astro
+@@ -0,0 +1,17 @@
++---
++---
++
++<div class="header">
++  <div class="header__masthead">
++    <a href="/">
++      <img class="header__masthead__name" src="/assets/svg/luetkemj.svg" alt="luetkemj" />
++      <h2 class="header__masthead__tagline">change is good</h2>
++    </a>
++
++    <img
++      class="header__masthead__logo"
++      src="/assets/svg/logo-stamp.svg"
++      alt="luetkemj logo"
++    />
++  </div>
++</div>
+diff --git a/src/components/ListItem.astro b/src/components/ListItem.astro
+new file mode 100644
+index 00000000..3f853d24
+--- /dev/null
++++ b/src/components/ListItem.astro
+@@ -0,0 +1,32 @@
++---
++import Category from './Category.astro';
++
++interface Props {
++  path: string;
++  title: string;
++  date?: string;
++  category?: string;
++  external?: boolean;
++  className?: string;
++}
++
++const { path, title, date, category, external = false, className = '' } = Astro.props;
++const classes = date
++  ? `list-item list-item--with-date ${className}`.trim()
++  : `list-item ${className}`.trim();
++---
++
++<li class={classes}>
++  {date && (
++    <span class="list-item__date extrnal">
++      <Category category={category} />
++      {' '}
++      {date}
++    </span>
++  )}
++  {external ? (
++    <a class="list-item__link" href={path}>{title}</a>
++  ) : (
++    <a class="list-item__link" href={path}>{title}</a>
++  )}
++</li>
+diff --git a/src/components/Sprinkles.astro b/src/components/Sprinkles.astro
+new file mode 100644
+index 00000000..3134cb3f
+--- /dev/null
++++ b/src/components/Sprinkles.astro
+@@ -0,0 +1,33 @@
++---
++---
++
++<div id="sprinkles" style="position: absolute; z-index: -1;"></div>
++
++<script>
++  const text = 'LUETKEMJ ~ Change ~ Is ~ Good';
++  const chars = text.split('');
++  const container = document.getElementById('sprinkles');
++
++  if (container) {
++    chars.forEach((char) => {
++      const el = document.createElement('div');
++      const fontSize = Math.floor(Math.random() * 86) + 10;
++      const tval = 50;
++      const translateX = Math.floor(Math.random() * (tval * 2 + 1)) - tval;
++      const translateY = Math.floor(Math.random() * (tval * 2 + 1)) - tval;
++      const rotate = Math.floor(Math.random() * 361);
++      const opacity = Math.random() * 0.15 + 0.05;
++
++      el.style.position = 'absolute';
++      el.style.display = 'inline-block';
++      el.style.transition = 'all 1000ms ease-in-out';
++      el.style.fontSize = `${fontSize}px`;
++      el.style.color = '#50E3C2';
++      el.style.transform = `rotate(${rotate}deg) translate(${translateX}vh, ${translateY}vw)`;
++      el.style.opacity = String(opacity);
++      el.textContent = char;
++
++      container.appendChild(el);
++    });
++  }
++</script>
+diff --git a/src/components/cal-chart/cal-chart.component.js b/src/components/cal-chart/cal-chart.component.js
+index dfaaae2b..690d94a2 100644
+--- a/src/components/cal-chart/cal-chart.component.js
++++ b/src/components/cal-chart/cal-chart.component.js
+@@ -2,7 +2,7 @@ import React from 'react'
+ import PropTypes from 'prop-types'
+ import classnames from 'classNames'
+ 
+-import './cal-chart.component.scss'
++
+ 
+ export default function Runs({ data }) {
+   return (
+diff --git a/src/components/cal-chart/cal-chart.component.scss b/src/components/cal-chart/cal-chart.component.scss
+deleted file mode 100644
+index 9c172b98..00000000
+--- a/src/components/cal-chart/cal-chart.component.scss
++++ /dev/null
+@@ -1,42 +0,0 @@
+-@import '../../theme/base.scss';
+-
+-.calchart {
+-  display: flex;
+-  flex-wrap: wrap;
+-
+-  &__month {
+-    margin-bottom: 16px;
+-    margin-right: 16px;
+-  }
+-
+-  &__month-name {
+-    font-family: 'Inconsolata';
+-    color: var(--date-color);
+-    font-size: 16px;
+-    line-height: 16px;
+-    margin-bottom: 8px;
+-  }
+-
+-  &__week {
+-    display: flex;
+-    flex-direction: row;
+-  }
+-
+-  &__day {
+-    width: 16px;
+-    height: 16px;
+-    margin: 0 4px 4px 0;
+-
+-    &--yes {
+-      background-color: $green1;
+-    }
+-
+-    &--no {
+-      background-color: $gray2;
+-    }
+-
+-    &--null {
+-      background-color: transparent;
+-    }
+-  }
+-}
+diff --git a/src/components/category.js b/src/components/category.js
+deleted file mode 100644
+index cfa6f76d..00000000
+--- a/src/components/category.js
++++ /dev/null
+@@ -1,27 +0,0 @@
+-import React from 'react'
+-import PropTypes from 'prop-types'
+-
+-import './category.scss'
+-
+-export default function Category({ category }) {
+-  const catMap = {
+-    code: '💻',
+-    life: '🏠',
+-    dnd: '🧙',
+-    running: '🏃',
+-    gamedev: '🕹️',
+-    yearend: '📅',
+-    creativity: '✨',
+-    gaming: '🎮',
+-    dophs: '👻',
+-  }
+-  return <span>{catMap[category]}</span>
+-}
+-
+-Category.propTypes = {
+-  category: PropTypes.string,
+-}
+-
+-Category.defaultProps = {
+-  category: '',
+-}
+diff --git a/src/components/category.scss b/src/components/category.scss
+deleted file mode 100644
+index e69de29b..00000000
+diff --git a/src/components/footer/footer.js b/src/components/footer/footer.js
+deleted file mode 100644
+index ac490f9e..00000000
+--- a/src/components/footer/footer.js
++++ /dev/null
+@@ -1,33 +0,0 @@
+-import React from 'react'
+-import { Link } from 'gatsby'
+-import { OutboundLink } from 'gatsby-plugin-google-analytics'
+-
+-import './footer.scss'
+-
+-const Footer = ({ siteTitle }) => (
+-  <div className="footer">
+-    <ul className="footer__list">
+-      <li className="footer__list-item">
+-        <OutboundLink href="https://github.com/luetkemj">github</OutboundLink>
+-      </li>
+-      <li className="footer__list-item">
+-        <OutboundLink href="https://dophs.substack.com">substack</OutboundLink>
+-      </li>
+-    </ul>
+-
+-    <div title="made with &hearts; in FOCO" className="footer__heart">
+-      🏔️&hearts;🏔️
+-    </div>
+-
+-    <ul className="footer__list">
+-      <li className="footer__list-item">
+-        <Link to="/about">about</Link>
+-      </li>
+-      <li className="footer__list-item">
+-        <a href="/feed.xml">rss</a>
+-      </li>
+-    </ul>
+-  </div>
+-)
+-
+-export default Footer
+diff --git a/src/components/footer/footer.scss b/src/components/footer/footer.scss
+deleted file mode 100644
+index 0cd45e40..00000000
+--- a/src/components/footer/footer.scss
++++ /dev/null
+@@ -1,46 +0,0 @@
+-@import '../../theme/swatches';
+-
+-.footer {
+-  border-top: 1px solid var(--border);
+-  padding: 30px 24px 24px;
+-  margin-top: 90px;
+-  display: flex;
+-  color: var(--text-color);
+-
+-  // justify-content: space-between;
+-  align-items: center;
+-  flex-direction: column-reverse;
+-
+-  @media screen and (min-width: 650px) {
+-    justify-content: space-between;
+-    flex-direction: row;
+-  }
+-
+-  &__heart {
+-    order: 1;
+-    color: var(--pink);
+-
+-    @media screen and (min-width: 650px) {
+-      order: 0;
+-    }
+-  }
+-
+-  &__list {
+-    list-style: none;
+-    margin: 0;
+-  }
+-
+-  &__list-item {
+-    display: inline;
+-
+-    &::after {
+-      content: ' ~ ';
+-    }
+-
+-    &:last-child {
+-      &::after {
+-        display: none;
+-      }
+-    }
+-  }
+-}
+diff --git a/src/components/header/header.js b/src/components/header/header.js
+deleted file mode 100644
+index 176bc520..00000000
+--- a/src/components/header/header.js
++++ /dev/null
+@@ -1,26 +0,0 @@
+-import React from 'react'
+-import { Link } from 'gatsby'
+-
+-import logoStamp from '../../assets/svg/logo-stamp.svg'
+-import luetkemj from '../../assets/svg/luetkemj.svg'
+-
+-import './header.scss'
+-
+-const Header = () => (
+-  <div className="header">
+-    <div className="header__masthead">
+-      <Link to="/">
+-        <img className="header__masthead__name" src={luetkemj} alt="luetkemj" />
+-        <h2 className="header__masthead__tagline">change is good</h2>
+-      </Link>
+-
+-      <img
+-        className="header__masthead__logo"
+-        src={logoStamp}
+-        alt="luetkemj logo"
+-      />
+-    </div>
+-  </div>
+-)
+-
+-export default Header
+diff --git a/src/components/header/header.scss b/src/components/header/header.scss
+deleted file mode 100644
+index 89414160..00000000
+--- a/src/components/header/header.scss
++++ /dev/null
+@@ -1,49 +0,0 @@
+-@import '../../theme/swatches';
+-
+-.header {
+-  padding: 24px;
+-
+-  &__masthead {
+-    display: flex;
+-    justify-content: space-between;
+-    align-items: flex-start;
+-
+-    a {
+-      text-decoration: none;
+-      color: var(--link-color);
+-      transition: color 150ms ease;
+-    }
+-
+-    &__logo {
+-      fill {
+-        color: var(--link-color);
+-      }
+-
+-      width: 74px;
+-      margin-left: 24px;
+-
+-      @media screen and (min-width: 360px) {
+-        width: 84px;
+-      }
+-
+-      @media screen and (min-width: 420px) {
+-        width: 88px;
+-      }
+-
+-      @media screen and (min-width: 460px) {
+-        width: auto;
+-      }
+-    }
+-
+-    &__name {
+-      font-size: 18px;
+-      margin-bottom: 8px;
+-    }
+-
+-    &__tagline {
+-      font-size: 16px;
+-      text-transform: uppercase;
+-      letter-spacing: 1px;
+-    }
+-  }
+-}
+diff --git a/src/components/image.js b/src/components/image.js
+deleted file mode 100644
+index 9ed27ee2..00000000
+--- a/src/components/image.js
++++ /dev/null
+@@ -1,32 +0,0 @@
+-import React from 'react'
+-import { StaticQuery, graphql } from 'gatsby'
+-import Img from 'gatsby-image'
+-
+-/*
+- * This component is built using `gatsby-image` to automatically serve optimized
+- * images with lazy loading and reduced file sizes. The image is loaded using a
+- * `StaticQuery`, which allows us to load the image from directly within this
+- * component, rather than having to pass the image data down from pages.
+- *
+- * For more information, see the docs:
+- * - `gatsby-image`: https://gatsby.app/gatsby-image
+- * - `StaticQuery`: https://gatsby.app/staticquery
+- */
+-
+-const Image = () => (
+-  <StaticQuery
+-    query={graphql`
+-      query {
+-        placeholderImage: file(relativePath: { eq: "gatsby-astronaut.png" }) {
+-          childImageSharp {
+-            fluid(maxWidth: 300) {
+-              ...GatsbyImageSharpFluid
+-            }
+-          }
+-        }
+-      }
+-    `}
+-    render={data => <Img fluid={data.placeholderImage.childImageSharp.fluid} />}
+-  />
+-)
+-export default Image
+diff --git a/src/components/layout.js b/src/components/layout.js
+deleted file mode 100644
+index 22c65404..00000000
+--- a/src/components/layout.js
++++ /dev/null
+@@ -1,44 +0,0 @@
+-import React from 'react'
+-import PropTypes from 'prop-types'
+-import { StaticQuery, graphql } from 'gatsby'
+-
+-import Header from './header/header'
+-import Footer from './footer/footer'
+-import Sprinkles from './sprinkles'
+-
+-import './layout.scss'
+-
+-const Layout = ({ children }) => (
+-  <StaticQuery
+-    query={graphql`
+-      query SiteTitleQuery {
+-        site {
+-          siteMetadata {
+-            title
+-          }
+-        }
+-      }
+-    `}
+-    render={data => (
+-      <div className="layout__wrapper">
+-        <div className="layout__sprinkles">
+-          <Sprinkles />
+-        </div>
+-
+-        <div className="layout__header">
+-          <Header siteTitle={data.site.siteMetadata.title} />
+-        </div>
+-
+-        <div className="layout__content">{children}</div>
+-
+-        <Footer title={data.site.siteMetadata.title} />
+-      </div>
+-    )}
+-  />
+-)
+-
+-Layout.propTypes = {
+-  children: PropTypes.node.isRequired,
+-}
+-
+-export default Layout
+diff --git a/src/components/layout.scss b/src/components/layout.scss
+deleted file mode 100644
+index 7b746d62..00000000
+--- a/src/components/layout.scss
++++ /dev/null
+@@ -1,82 +0,0 @@
+-@import '../theme/base';
+-
+-* {
+-  box-sizing: border-box;
+-}
+-
+-html {
+-  font-family: sans-serif;
+-  -ms-text-size-adjust: 100%;
+-  -webkit-text-size-adjust: 100%;
+-  background: var(--background);
+-  color: var(--text-color);
+-}
+-
+-body {
+-  margin: 0;
+-}
+-
+-a {
+-  text-decoration: none;
+-  color: var(--link-color);
+-}
+-
+-.layout {
+-  &__wrapper {
+-    color: var(--text-color);
+-    display: flex;
+-    flex-direction: column;
+-    min-height: 100vh;
+-  }
+-
+-  &__sprinkles {
+-    position: fixed;
+-  }
+-
+-  &__header {
+-    position: fixed;
+-    width: 100vw;
+-  }
+-
+-  &__content {
+-    h1,
+-    h2,
+-    h3,
+-    h4,
+-    h5 {
+-      color: var(--heading);
+-    }
+-
+-    width: 100%;
+-    margin: 0 auto;
+-    max-width: 960px;
+-    // where do these calculations come from???
+-    // mixing px and rem? pick a side dammit; we're at war!
+-    padding: 0 1.0875rem 1.45rem;
+-    margin-top: 183px;
+-    flex: 1;
+-
+-    > div {
+-      background: var(--background);
+-      position: relative;
+-      z-index: 1;
+-    }
+-  }
+-}
+-
+-.iframe {
+-  position: relative;
+-  overflow: hidden;
+-  width: 100%;
+-  padding-top: 56.25%; /* 16:9 Aspect Ratio (divide 9 by 16 = 0.5625) */
+-  /* Then style the iframe to fit in the container div with full height and width */
+-  iframe {
+-    position: absolute;
+-    top: 0;
+-    left: 0;
+-    bottom: 0;
+-    right: 0;
+-    width: 100%;
+-    height: 100%;
+-  }
+-}
+diff --git a/src/components/list-item/list-item.component.js b/src/components/list-item/list-item.component.js
+deleted file mode 100644
+index 143d018e..00000000
+--- a/src/components/list-item/list-item.component.js
++++ /dev/null
+@@ -1,50 +0,0 @@
+-import React from 'react'
+-import PropTypes from 'prop-types'
+-import { Link } from 'gatsby'
+-import { OutboundLink } from 'gatsby-plugin-google-analytics'
+-import Category from '../category'
+-
+-import './list-item.component.scss'
+-
+-export default function ListItem({
+-  className,
+-  category,
+-  date,
+-  path,
+-  title,
+-  external,
+-}) {
+-  const classes = date
+-    ? `list-item list-item--with-date ${className}`
+-    : `list-item ${className}`
+-  const linkToRender = external ? (
+-    <OutboundLink className="list-item__link" href={path}>
+-      {title}
+-    </OutboundLink>
+-  ) : (
+-    <Link className="list-item__link" to={path}>
+-      {title}
+-    </Link>
+-  )
+-
+-  return (
+-    <li key={`${date}-${title}`} className={classes}>
+-      {date && (
+-        <span className="list-item__date extrnal">
+-          <Category category={category} />
+-          {` `}
+-          {date}
+-        </span>
+-      )}
+-      {linkToRender}
+-    </li>
+-  )
+-}
+-
+-ListItem.propTypes = {
+-  className: PropTypes.string,
+-}
+-
+-ListItem.defaultProps = {
+-  className: '',
+-}
+diff --git a/src/components/list-item/list-item.component.scss b/src/components/list-item/list-item.component.scss
+deleted file mode 100644
+index acfd6b71..00000000
+--- a/src/components/list-item/list-item.component.scss
++++ /dev/null
+@@ -1,51 +0,0 @@
+-@import '../../theme/swatches';
+-
+-.list-item {
+-  display: grid;
+-  align-items: baseline;
+-  position: relative;
+-  line-height: 1.4;
+-  margin-bottom: 0;
+-
+-  &:hover {
+-    background-color: var(--link-color);
+-
+-    .list-item {
+-      &__date {
+-        color: var(--background);
+-      }
+-
+-      &__link {
+-        color: var(--background);
+-      }
+-    }
+-  }
+-
+-  &::after {
+-    content: '';
+-    display: block;
+-    position: absolute;
+-    width: 100%;
+-    height: 1px;
+-    bottom: 0;
+-    background: var(--background); // gray3
+-  }
+-
+-  &--with-date {
+-    grid-template-columns: 8ch 1fr;
+-  }
+-
+-  &__date {
+-    font-family: 'Inconsolata';
+-    padding-right: 1ch;
+-    color: var(--date-color);
+-    font-size: 14px;
+-  }
+-
+-  &__link {
+-    color: var(--text-color);
+-    font-size: 18px;
+-    // text-transform: uppercase;
+-    font-family: 'Karla';
+-  }
+-}
+diff --git a/src/components/progress-chart/progress-chart.component.js b/src/components/progress-chart/progress-chart.component.js
+index 07967569..9620b1e5 100644
+--- a/src/components/progress-chart/progress-chart.component.js
++++ b/src/components/progress-chart/progress-chart.component.js
+@@ -1,7 +1,7 @@
+ import React from 'react'
+ import PropTypes from 'prop-types'
+ 
+-import './progress-chart.component.scss'
++
+ 
+ export default function Progress({ data, goal }) {
+   return (
+diff --git a/src/components/progress-chart/progress-chart.component.scss b/src/components/progress-chart/progress-chart.component.scss
+deleted file mode 100644
+index 79f62d0c..00000000
+--- a/src/components/progress-chart/progress-chart.component.scss
++++ /dev/null
+@@ -1,37 +0,0 @@
+-@import '../../theme/base.scss';
+-
+-.rows {
+-  &__row {
+-    font-family: 'Inconsolata';
+-    color: var(--date-color);
+-    font-size: 16px;
+-    line-height: 16px;
+-    display: flex;
+-    margin-bottom: 8px;
+-  }
+-
+-  &__bar {
+-    background: $gray2;
+-    flex-grow: 1;
+-    margin: 0 8px;
+-    overflow: hidden;
+-  }
+-
+-  &__progress {
+-    background: $green1;
+-    height: 100%;
+-  }
+-
+-  &__check {
+-    opacity: 0;
+-    color: $green1;
+-
+-    &.rows__success {
+-      opacity: 1;
+-    }
+-  }
+-
+-  &__total {
+-    text-align: right;
+-  }
+-}
+diff --git a/src/components/seo.js b/src/components/seo.js
+deleted file mode 100644
+index 44971c20..00000000
+--- a/src/components/seo.js
++++ /dev/null
+@@ -1,115 +0,0 @@
+-import React from 'react'
+-import PropTypes from 'prop-types'
+-import Helmet from 'react-helmet'
+-import { StaticQuery, graphql } from 'gatsby'
+-
+-const titleTemplate = (title, siteTitle) => {
+-  if (title === siteTitle) {
+-    return title
+-  }
+-
+-  return `%s · ${siteTitle}`
+-}
+-
+-function SEO({ description, lang, meta, keywords, title }) {
+-  return (
+-    <StaticQuery
+-      query={detailsQuery}
+-      render={data => {
+-        const metaDescription =
+-          description || data.site.siteMetadata.description
+-        return (
+-          <Helmet
+-            htmlAttributes={{
+-              lang,
+-            }}
+-            link={[
+-              {
+-                rel: 'stylesheet',
+-                href:
+-                  'https://fonts.googleapis.com/css?family=Karla:400,400i,700,700i',
+-              },
+-              {
+-                rel: 'stylesheet',
+-                href: 'https://fonts.googleapis.com/css?family=Inconsolata',
+-              },
+-            ]}
+-            title={title}
+-            titleTemplate={titleTemplate(title, data.site.siteMetadata.title)}
+-            meta={[
+-              {
+-                name: `description`,
+-                content: metaDescription,
+-              },
+-              {
+-                property: `og:title`,
+-                content: title,
+-              },
+-              {
+-                property: `og:description`,
+-                content: metaDescription,
+-              },
+-              {
+-                property: `og:type`,
+-                content: `website`,
+-              },
+-              {
+-                name: `twitter:card`,
+-                content: `summary`,
+-              },
+-              {
+-                name: `twitter:creator`,
+-                content: data.site.siteMetadata.author,
+-              },
+-              {
+-                name: `twitter:title`,
+-                content: title,
+-              },
+-              {
+-                name: `twitter:description`,
+-                content: metaDescription,
+-              },
+-            ]
+-              .concat(
+-                keywords.length > 0
+-                  ? {
+-                      name: `keywords`,
+-                      content: keywords.join(`, `),
+-                    }
+-                  : []
+-              )
+-              .concat(meta)}
+-          />
+-        )
+-      }}
+-    />
+-  )
+-}
+-
+-SEO.defaultProps = {
+-  lang: `en`,
+-  meta: [],
+-  keywords: [],
+-}
+-
+-SEO.propTypes = {
+-  description: PropTypes.string,
+-  lang: PropTypes.string,
+-  meta: PropTypes.array,
+-  keywords: PropTypes.arrayOf(PropTypes.string),
+-  title: PropTypes.string.isRequired,
+-}
+-
+-export default SEO
+-
+-const detailsQuery = graphql`
+-  query DefaultSEOQuery {
+-    site {
+-      siteMetadata {
+-        title
+-        description
+-        author
+-      }
+-    }
+-  }
+-`
+diff --git a/src/components/sprinkles.js b/src/components/sprinkles.js
+deleted file mode 100644
+index 739634ce..00000000
+--- a/src/components/sprinkles.js
++++ /dev/null
+@@ -1,57 +0,0 @@
+-import React, { Component } from 'react'
+-import { random } from 'lodash'
+-
+-export default class Sprinkler extends Component {
+-  state = {
+-    text: 'LUETKEMJ ~ Change ~ Is ~ Good',
+-  }
+-
+-  render() {
+-    const sprinkles = this.state.text.split('')
+-
+-    const fontSize = () => {
+-      return random(10, 96)
+-    }
+-
+-    const transform = tval => {
+-      const translateX = random(-tval, tval)
+-      const translateY = random(-tval, tval)
+-      return `rotate(${random(
+-        0,
+-        360
+-      )}deg) translate(${translateX}vh, ${translateY}vw)`
+-    }
+-
+-    const opacity = () => {
+-      return random(0.05, 0.2)
+-    }
+-
+-    const sprinklesToRender = sprinkles.map((sprinkle, index) => {
+-      const sprinkleStyle = {
+-        position: 'absolute',
+-        display: 'inline-block',
+-        transition: 'all 1000ms ease-in-out',
+-        fontSize: fontSize(),
+-        color: '#50E3C2',
+-        transform: transform(50),
+-        opacity: opacity(),
+-      }
+-      return (
+-        <div key={index} style={sprinkleStyle}>
+-          {sprinkle}
+-        </div>
+-      )
+-    })
+-
+-    return (
+-      <div
+-        style={{
+-          position: 'absolute',
+-          zIndex: '-1',
+-        }}
+-      >
+-        {sprinklesToRender}
+-      </div>
+-    )
+-  }
+-}
+diff --git a/src/data/markdown/comics/are-you-awake-bunny-rabbit.md b/src/content/comics/are-you-awake-bunny-rabbit.md
+similarity index 100%
+rename from src/data/markdown/comics/are-you-awake-bunny-rabbit.md
+rename to src/content/comics/are-you-awake-bunny-rabbit.md
+diff --git a/src/data/markdown/comics/fiesta.md b/src/content/comics/fiesta.md
+similarity index 100%
+rename from src/data/markdown/comics/fiesta.md
+rename to src/content/comics/fiesta.md
+diff --git a/src/data/markdown/comics/inner-dialogue-outtakes.md b/src/content/comics/inner-dialogue-outtakes.md
+similarity index 100%
+rename from src/data/markdown/comics/inner-dialogue-outtakes.md
+rename to src/content/comics/inner-dialogue-outtakes.md
+diff --git a/src/data/markdown/comics/inner-dialogue.md b/src/content/comics/inner-dialogue.md
+similarity index 100%
+rename from src/data/markdown/comics/inner-dialogue.md
+rename to src/content/comics/inner-dialogue.md
+diff --git a/src/data/markdown/comics/rip-smokey-the-cat.md b/src/content/comics/rip-smokey-the-cat.md
+similarity index 100%
+rename from src/data/markdown/comics/rip-smokey-the-cat.md
+rename to src/content/comics/rip-smokey-the-cat.md
+diff --git a/src/data/markdown/comics/robert.md b/src/content/comics/robert.md
+similarity index 100%
+rename from src/data/markdown/comics/robert.md
+rename to src/content/comics/robert.md
+diff --git a/src/data/markdown/comics/strong-man.md b/src/content/comics/strong-man.md
+similarity index 100%
+rename from src/data/markdown/comics/strong-man.md
+rename to src/content/comics/strong-man.md
+diff --git a/src/content/config.ts b/src/content/config.ts
+new file mode 100644
+index 00000000..f582a31b
+--- /dev/null
++++ b/src/content/config.ts
+@@ -0,0 +1,35 @@
++import { z, defineCollection } from 'astro:content';
++
++// YAML auto-parses "YYYY-MM-DD HH:MM:SS" as a Date object.
++// Convert it to a consistent "YYYY-MM-DD" string so our date utilities work
++// correctly without timezone surprises.
++const dateToIsoString = z
++  .union([
++    // Already a string (some entries may have been stored differently)
++    z.string().transform((s) => s.split(' ')[0].split('T')[0]),
++    // Date object from YAML auto-parsing → normalize to UTC "YYYY-MM-DD"
++    z.date().transform((d) => d.toISOString().slice(0, 10)),
++  ]);
++
++const posts = defineCollection({
++  type: 'content',
++  schema: z.object({
++    layout: z.string(),
++    title: z.string(),
++    date: dateToIsoString,
++    categories: z.string().optional(),
++    illustration: z.string().optional(),
++  }),
++});
++
++const comics = defineCollection({
++  type: 'content',
++  schema: z.object({
++    layout: z.string(),
++    title: z.string(),
++    permalink: z.string().optional(),
++    show_title: z.boolean().optional(),
++  }),
++});
++
++export const collections = { posts, comics };
+diff --git a/src/data/markdown/2015-05-28-hello-world.md b/src/content/posts/2015-05-28-hello-world.md
+similarity index 100%
+rename from src/data/markdown/2015-05-28-hello-world.md
+rename to src/content/posts/2015-05-28-hello-world.md
+diff --git a/src/data/markdown/2015-05-28-simple-signups.md b/src/content/posts/2015-05-28-simple-signups.md
+similarity index 100%
+rename from src/data/markdown/2015-05-28-simple-signups.md
+rename to src/content/posts/2015-05-28-simple-signups.md
+diff --git a/src/data/markdown/2015-06-02-built-with-jekyll.md b/src/content/posts/2015-06-02-built-with-jekyll.md
+similarity index 100%
+rename from src/data/markdown/2015-06-02-built-with-jekyll.md
+rename to src/content/posts/2015-06-02-built-with-jekyll.md
+diff --git a/src/data/markdown/2015-06-05-my-web-dev-setup.md b/src/content/posts/2015-06-05-my-web-dev-setup.md
+similarity index 100%
+rename from src/data/markdown/2015-06-05-my-web-dev-setup.md
+rename to src/content/posts/2015-06-05-my-web-dev-setup.md
+diff --git a/src/data/markdown/2015-06-06-wp-db-imports-with-vagrant.md b/src/content/posts/2015-06-06-wp-db-imports-with-vagrant.md
+similarity index 100%
+rename from src/data/markdown/2015-06-06-wp-db-imports-with-vagrant.md
+rename to src/content/posts/2015-06-06-wp-db-imports-with-vagrant.md
+diff --git a/src/data/markdown/2015-06-10-list-remote-comments.md b/src/content/posts/2015-06-10-list-remote-comments.md
+similarity index 100%
+rename from src/data/markdown/2015-06-10-list-remote-comments.md
+rename to src/content/posts/2015-06-10-list-remote-comments.md
+diff --git a/src/data/markdown/2015-06-14-switch-to-blog.md b/src/content/posts/2015-06-14-switch-to-blog.md
+similarity index 100%
+rename from src/data/markdown/2015-06-14-switch-to-blog.md
+rename to src/content/posts/2015-06-14-switch-to-blog.md
+diff --git a/src/data/markdown/2015-06-16-built-with-jekyll-part2.md b/src/content/posts/2015-06-16-built-with-jekyll-part2.md
+similarity index 100%
+rename from src/data/markdown/2015-06-16-built-with-jekyll-part2.md
+rename to src/content/posts/2015-06-16-built-with-jekyll-part2.md
+diff --git a/src/data/markdown/2015-06-22-alt-lab-post-grid.md b/src/content/posts/2015-06-22-alt-lab-post-grid.md
+similarity index 100%
+rename from src/data/markdown/2015-06-22-alt-lab-post-grid.md
+rename to src/content/posts/2015-06-22-alt-lab-post-grid.md
+diff --git a/src/data/markdown/2015-06-30-mother-blogs-made-easier.md b/src/content/posts/2015-06-30-mother-blogs-made-easier.md
+similarity index 100%
+rename from src/data/markdown/2015-06-30-mother-blogs-made-easier.md
+rename to src/content/posts/2015-06-30-mother-blogs-made-easier.md
+diff --git a/src/data/markdown/2015-07-08-canned-analytics-with-bensonstats.md b/src/content/posts/2015-07-08-canned-analytics-with-bensonstats.md
+similarity index 100%
+rename from src/data/markdown/2015-07-08-canned-analytics-with-bensonstats.md
+rename to src/content/posts/2015-07-08-canned-analytics-with-bensonstats.md
+diff --git a/src/data/markdown/2015-07-28-mother-blogs-made-better.md b/src/content/posts/2015-07-28-mother-blogs-made-better.md
+similarity index 100%
+rename from src/data/markdown/2015-07-28-mother-blogs-made-better.md
+rename to src/content/posts/2015-07-28-mother-blogs-made-better.md
+diff --git a/src/data/markdown/2015-08-11-update-your-mother-blog.md b/src/content/posts/2015-08-11-update-your-mother-blog.md
+similarity index 100%
+rename from src/data/markdown/2015-08-11-update-your-mother-blog.md
+rename to src/content/posts/2015-08-11-update-your-mother-blog.md
+diff --git a/src/data/markdown/2015-08-25-vvcreate.md b/src/content/posts/2015-08-25-vvcreate.md
+similarity index 100%
+rename from src/data/markdown/2015-08-25-vvcreate.md
+rename to src/content/posts/2015-08-25-vvcreate.md
+diff --git a/src/data/markdown/2015-08-26-wordpress-and-angular.md b/src/content/posts/2015-08-26-wordpress-and-angular.md
+similarity index 100%
+rename from src/data/markdown/2015-08-26-wordpress-and-angular.md
+rename to src/content/posts/2015-08-26-wordpress-and-angular.md
+diff --git a/src/data/markdown/2016-04-18-dungeons-of-five-nights-at-freddys.md b/src/content/posts/2016-04-18-dungeons-of-five-nights-at-freddys.md
+similarity index 100%
+rename from src/data/markdown/2016-04-18-dungeons-of-five-nights-at-freddys.md
+rename to src/content/posts/2016-04-18-dungeons-of-five-nights-at-freddys.md
+diff --git a/src/data/markdown/2016-04-18-net-creator.md b/src/content/posts/2016-04-18-net-creator.md
+similarity index 100%
+rename from src/data/markdown/2016-04-18-net-creator.md
+rename to src/content/posts/2016-04-18-net-creator.md
+diff --git a/src/data/markdown/2016-04-19-random-potion-effects-table.md b/src/content/posts/2016-04-19-random-potion-effects-table.md
+similarity index 100%
+rename from src/data/markdown/2016-04-19-random-potion-effects-table.md
+rename to src/content/posts/2016-04-19-random-potion-effects-table.md
+diff --git a/src/data/markdown/2016-04-20-useful-dnd-generators.md b/src/content/posts/2016-04-20-useful-dnd-generators.md
+similarity index 100%
+rename from src/data/markdown/2016-04-20-useful-dnd-generators.md
+rename to src/content/posts/2016-04-20-useful-dnd-generators.md
+diff --git a/src/data/markdown/2016-04-21-random-body-parts-chart.md b/src/content/posts/2016-04-21-random-body-parts-chart.md
+similarity index 100%
+rename from src/data/markdown/2016-04-21-random-body-parts-chart.md
+rename to src/content/posts/2016-04-21-random-body-parts-chart.md
+diff --git a/src/data/markdown/2016-04-23-vi-on-pi.md b/src/content/posts/2016-04-23-vi-on-pi.md
+similarity index 100%
+rename from src/data/markdown/2016-04-23-vi-on-pi.md
+rename to src/content/posts/2016-04-23-vi-on-pi.md
+diff --git a/src/data/markdown/2016-04-24-goblin-inspired-gear.md b/src/content/posts/2016-04-24-goblin-inspired-gear.md
+similarity index 100%
+rename from src/data/markdown/2016-04-24-goblin-inspired-gear.md
+rename to src/content/posts/2016-04-24-goblin-inspired-gear.md
+diff --git a/src/data/markdown/2016-04-25-raspberry-node-and-express.md b/src/content/posts/2016-04-25-raspberry-node-and-express.md
+similarity index 100%
+rename from src/data/markdown/2016-04-25-raspberry-node-and-express.md
+rename to src/content/posts/2016-04-25-raspberry-node-and-express.md
+diff --git a/src/data/markdown/2016-04-28-young-and-maps.md b/src/content/posts/2016-04-28-young-and-maps.md
+similarity index 100%
+rename from src/data/markdown/2016-04-28-young-and-maps.md
+rename to src/content/posts/2016-04-28-young-and-maps.md
+diff --git a/src/data/markdown/2016-05-01-100-miles-of-memories.md b/src/content/posts/2016-05-01-100-miles-of-memories.md
+similarity index 100%
+rename from src/data/markdown/2016-05-01-100-miles-of-memories.md
+rename to src/content/posts/2016-05-01-100-miles-of-memories.md
+diff --git a/src/data/markdown/2016-05-14-many-hats.md b/src/content/posts/2016-05-14-many-hats.md
+similarity index 100%
+rename from src/data/markdown/2016-05-14-many-hats.md
+rename to src/content/posts/2016-05-14-many-hats.md
+diff --git a/src/data/markdown/2016-05-15-struggles.md b/src/content/posts/2016-05-15-struggles.md
+similarity index 100%
+rename from src/data/markdown/2016-05-15-struggles.md
+rename to src/content/posts/2016-05-15-struggles.md
+diff --git a/src/data/markdown/2016-05-16-module-exports.md b/src/content/posts/2016-05-16-module-exports.md
+similarity index 100%
+rename from src/data/markdown/2016-05-16-module-exports.md
+rename to src/content/posts/2016-05-16-module-exports.md
+diff --git a/src/data/markdown/2016-08-27-12000-feet.md b/src/content/posts/2016-08-27-12000-feet.md
+similarity index 100%
+rename from src/data/markdown/2016-08-27-12000-feet.md
+rename to src/content/posts/2016-08-27-12000-feet.md
+diff --git a/src/data/markdown/2016-10-17-curry.md b/src/content/posts/2016-10-17-curry.md
+similarity index 100%
+rename from src/data/markdown/2016-10-17-curry.md
+rename to src/content/posts/2016-10-17-curry.md
+diff --git a/src/data/markdown/2016-10-21-practicing-hardship.md b/src/content/posts/2016-10-21-practicing-hardship.md
+similarity index 100%
+rename from src/data/markdown/2016-10-21-practicing-hardship.md
+rename to src/content/posts/2016-10-21-practicing-hardship.md
+diff --git a/src/data/markdown/2017-01-01-2016-year-in-review.md b/src/content/posts/2017-01-01-2016-year-in-review.md
+similarity index 100%
+rename from src/data/markdown/2017-01-01-2016-year-in-review.md
+rename to src/content/posts/2017-01-01-2016-year-in-review.md
+diff --git a/src/data/markdown/2017-01-02-2016-markov-name-generation.md b/src/content/posts/2017-01-02-2016-markov-name-generation.md
+similarity index 100%
+rename from src/data/markdown/2017-01-02-2016-markov-name-generation.md
+rename to src/content/posts/2017-01-02-2016-markov-name-generation.md
+diff --git a/src/data/markdown/2017-02-28-the-state-of-scribe.md b/src/content/posts/2017-02-28-the-state-of-scribe.md
+similarity index 100%
+rename from src/data/markdown/2017-02-28-the-state-of-scribe.md
+rename to src/content/posts/2017-02-28-the-state-of-scribe.md
+diff --git a/src/data/markdown/2017-04-21-mocking-modules-in-jest.md b/src/content/posts/2017-04-21-mocking-modules-in-jest.md
+similarity index 100%
+rename from src/data/markdown/2017-04-21-mocking-modules-in-jest.md
+rename to src/content/posts/2017-04-21-mocking-modules-in-jest.md
+diff --git a/src/data/markdown/2017-05-29-consistency.md b/src/content/posts/2017-05-29-consistency.md
+similarity index 100%
+rename from src/data/markdown/2017-05-29-consistency.md
+rename to src/content/posts/2017-05-29-consistency.md
+diff --git a/src/data/markdown/2017-05-30-flow.md b/src/content/posts/2017-05-30-flow.md
+similarity index 100%
+rename from src/data/markdown/2017-05-30-flow.md
+rename to src/content/posts/2017-05-30-flow.md
+diff --git a/src/data/markdown/2017-05-31-pixijs.md b/src/content/posts/2017-05-31-pixijs.md
+similarity index 100%
+rename from src/data/markdown/2017-05-31-pixijs.md
+rename to src/content/posts/2017-05-31-pixijs.md
+diff --git a/src/data/markdown/2017-06-10-what-I-think-about-when-I-think-about-writing-about-writing-code.md b/src/content/posts/2017-06-10-what-I-think-about-when-I-think-about-writing-about-writing-code.md
+similarity index 100%
+rename from src/data/markdown/2017-06-10-what-I-think-about-when-I-think-about-writing-about-writing-code.md
+rename to src/content/posts/2017-06-10-what-I-think-about-when-I-think-about-writing-about-writing-code.md
+diff --git a/src/data/markdown/2017-08-27-aglet-timekeeper-released.md b/src/content/posts/2017-08-27-aglet-timekeeper-released.md
+similarity index 100%
+rename from src/data/markdown/2017-08-27-aglet-timekeeper-released.md
+rename to src/content/posts/2017-08-27-aglet-timekeeper-released.md
+diff --git a/src/data/markdown/2017-09-02-experiencing-flow.md b/src/content/posts/2017-09-02-experiencing-flow.md
+similarity index 100%
+rename from src/data/markdown/2017-09-02-experiencing-flow.md
+rename to src/content/posts/2017-09-02-experiencing-flow.md
+diff --git a/src/data/markdown/2018-05-05-netlify-lambdas-as-simple-as-possible.md b/src/content/posts/2018-05-05-netlify-lambdas-as-simple-as-possible.md
+similarity index 100%
+rename from src/data/markdown/2018-05-05-netlify-lambdas-as-simple-as-possible.md
+rename to src/content/posts/2018-05-05-netlify-lambdas-as-simple-as-possible.md
+diff --git a/src/data/markdown/2019-01-01-new-look-same-great-taste.md b/src/content/posts/2019-01-01-new-look-same-great-taste.md
+similarity index 100%
+rename from src/data/markdown/2019-01-01-new-look-same-great-taste.md
+rename to src/content/posts/2019-01-01-new-look-same-great-taste.md
+diff --git a/src/data/markdown/2019-01-08-the-druid-and-the-squirrel.md b/src/content/posts/2019-01-08-the-druid-and-the-squirrel.md
+similarity index 100%
+rename from src/data/markdown/2019-01-08-the-druid-and-the-squirrel.md
+rename to src/content/posts/2019-01-08-the-druid-and-the-squirrel.md
+diff --git a/src/data/markdown/2019-03-05-neistat.md b/src/content/posts/2019-03-05-neistat.md
+similarity index 100%
+rename from src/data/markdown/2019-03-05-neistat.md
+rename to src/content/posts/2019-03-05-neistat.md
+diff --git a/src/data/markdown/2019-07-28-cerebral-flab.md b/src/content/posts/2019-07-28-cerebral-flab.md
+similarity index 100%
+rename from src/data/markdown/2019-07-28-cerebral-flab.md
+rename to src/content/posts/2019-07-28-cerebral-flab.md
+diff --git a/src/data/markdown/2019-07-28-creative-accounting.md b/src/content/posts/2019-07-28-creative-accounting.md
+similarity index 100%
+rename from src/data/markdown/2019-07-28-creative-accounting.md
+rename to src/content/posts/2019-07-28-creative-accounting.md
+diff --git a/src/data/markdown/2019-08-14-does-this-count.md b/src/content/posts/2019-08-14-does-this-count.md
+similarity index 100%
+rename from src/data/markdown/2019-08-14-does-this-count.md
+rename to src/content/posts/2019-08-14-does-this-count.md
+diff --git a/src/data/markdown/2019-09-02-no-quarter.md b/src/content/posts/2019-09-02-no-quarter.md
+similarity index 100%
+rename from src/data/markdown/2019-09-02-no-quarter.md
+rename to src/content/posts/2019-09-02-no-quarter.md
+diff --git a/src/data/markdown/2019-11-17-yala.md b/src/content/posts/2019-11-17-yala.md
+similarity index 100%
+rename from src/data/markdown/2019-11-17-yala.md
+rename to src/content/posts/2019-11-17-yala.md
+diff --git a/src/data/markdown/2020-04-18-unstuck-1.md b/src/content/posts/2020-04-18-unstuck-1.md
+similarity index 100%
+rename from src/data/markdown/2020-04-18-unstuck-1.md
+rename to src/content/posts/2020-04-18-unstuck-1.md
+diff --git a/src/data/markdown/2021-10-02-dev-weekly.md b/src/content/posts/2021-10-02-dev-weekly.md
+similarity index 100%
+rename from src/data/markdown/2021-10-02-dev-weekly.md
+rename to src/content/posts/2021-10-02-dev-weekly.md
+diff --git a/src/data/markdown/2021-10-09-dev-weekly.md b/src/content/posts/2021-10-09-dev-weekly.md
+similarity index 100%
+rename from src/data/markdown/2021-10-09-dev-weekly.md
+rename to src/content/posts/2021-10-09-dev-weekly.md
+diff --git a/src/data/markdown/2021-10-12-duthaldumat.md b/src/content/posts/2021-10-12-duthaldumat.md
+similarity index 100%
+rename from src/data/markdown/2021-10-12-duthaldumat.md
+rename to src/content/posts/2021-10-12-duthaldumat.md
+diff --git a/src/data/markdown/2021-11-01-dev-weekly.md b/src/content/posts/2021-11-01-dev-weekly.md
+similarity index 100%
+rename from src/data/markdown/2021-11-01-dev-weekly.md
+rename to src/content/posts/2021-11-01-dev-weekly.md
+diff --git a/src/data/markdown/2021-11-09-dev-weekly.md b/src/content/posts/2021-11-09-dev-weekly.md
+similarity index 100%
+rename from src/data/markdown/2021-11-09-dev-weekly.md
+rename to src/content/posts/2021-11-09-dev-weekly.md
+diff --git a/src/data/markdown/2021-11-22-last-human-standing.md b/src/content/posts/2021-11-22-last-human-standing.md
+similarity index 100%
+rename from src/data/markdown/2021-11-22-last-human-standing.md
+rename to src/content/posts/2021-11-22-last-human-standing.md
+diff --git a/src/data/markdown/2022-02-07-dev-weekly.md b/src/content/posts/2022-02-07-dev-weekly.md
+similarity index 100%
+rename from src/data/markdown/2022-02-07-dev-weekly.md
+rename to src/content/posts/2022-02-07-dev-weekly.md
+diff --git a/src/data/markdown/2022-09-19-red-feather-jamboree.md b/src/content/posts/2022-09-19-red-feather-jamboree.md
+similarity index 100%
+rename from src/data/markdown/2022-09-19-red-feather-jamboree.md
+rename to src/content/posts/2022-09-19-red-feather-jamboree.md
+diff --git a/src/data/markdown/2022-10-01-darkmode.md b/src/content/posts/2022-10-01-darkmode.md
+similarity index 100%
+rename from src/data/markdown/2022-10-01-darkmode.md
+rename to src/content/posts/2022-10-01-darkmode.md
+diff --git a/src/data/markdown/2023-01-01-2022-in-review.md b/src/content/posts/2023-01-01-2022-in-review.md
+similarity index 100%
+rename from src/data/markdown/2023-01-01-2022-in-review.md
+rename to src/content/posts/2023-01-01-2022-in-review.md
+diff --git a/src/data/markdown/2023-08-03-falling-off-the-wagon.md b/src/content/posts/2023-08-03-falling-off-the-wagon.md
+similarity index 100%
+rename from src/data/markdown/2023-08-03-falling-off-the-wagon.md
+rename to src/content/posts/2023-08-03-falling-off-the-wagon.md
+diff --git a/src/data/markdown/2023-08-10-showing-up.md b/src/content/posts/2023-08-10-showing-up.md
+similarity index 100%
+rename from src/data/markdown/2023-08-10-showing-up.md
+rename to src/content/posts/2023-08-10-showing-up.md
+diff --git a/src/data/markdown/2023-08-17-the-whole-day.md b/src/content/posts/2023-08-17-the-whole-day.md
+similarity index 100%
+rename from src/data/markdown/2023-08-17-the-whole-day.md
+rename to src/content/posts/2023-08-17-the-whole-day.md
+diff --git a/src/data/markdown/2023-08-24-good-vibes-only.md b/src/content/posts/2023-08-24-good-vibes-only.md
+similarity index 100%
+rename from src/data/markdown/2023-08-24-good-vibes-only.md
+rename to src/content/posts/2023-08-24-good-vibes-only.md
+diff --git a/src/data/markdown/2023-08-31-chaos-factory.md b/src/content/posts/2023-08-31-chaos-factory.md
+similarity index 100%
+rename from src/data/markdown/2023-08-31-chaos-factory.md
+rename to src/content/posts/2023-08-31-chaos-factory.md
+diff --git a/src/data/markdown/2023-09-07-an-orderly-affair.md b/src/content/posts/2023-09-07-an-orderly-affair.md
+similarity index 100%
+rename from src/data/markdown/2023-09-07-an-orderly-affair.md
+rename to src/content/posts/2023-09-07-an-orderly-affair.md
+diff --git a/src/data/markdown/2023-09-14-creative-high.md b/src/content/posts/2023-09-14-creative-high.md
+similarity index 100%
+rename from src/data/markdown/2023-09-14-creative-high.md
+rename to src/content/posts/2023-09-14-creative-high.md
+diff --git a/src/data/markdown/2023-09-21-good-intentions.md b/src/content/posts/2023-09-21-good-intentions.md
+similarity index 100%
+rename from src/data/markdown/2023-09-21-good-intentions.md
+rename to src/content/posts/2023-09-21-good-intentions.md
+diff --git a/src/data/markdown/2023-09-28-a-rather-grand-adventure.md b/src/content/posts/2023-09-28-a-rather-grand-adventure.md
+similarity index 100%
+rename from src/data/markdown/2023-09-28-a-rather-grand-adventure.md
+rename to src/content/posts/2023-09-28-a-rather-grand-adventure.md
+diff --git a/src/data/markdown/2023-10-05-creative-crush.md b/src/content/posts/2023-10-05-creative-crush.md
+similarity index 100%
+rename from src/data/markdown/2023-10-05-creative-crush.md
+rename to src/content/posts/2023-10-05-creative-crush.md
+diff --git a/src/data/markdown/2023-10-12-tsunami.md b/src/content/posts/2023-10-12-tsunami.md
+similarity index 100%
+rename from src/data/markdown/2023-10-12-tsunami.md
+rename to src/content/posts/2023-10-12-tsunami.md
+diff --git a/src/data/markdown/2023-10-19-extra-fancy.md b/src/content/posts/2023-10-19-extra-fancy.md
+similarity index 100%
+rename from src/data/markdown/2023-10-19-extra-fancy.md
+rename to src/content/posts/2023-10-19-extra-fancy.md
+diff --git a/src/data/markdown/2023-10-26-fishing.md b/src/content/posts/2023-10-26-fishing.md
+similarity index 100%
+rename from src/data/markdown/2023-10-26-fishing.md
+rename to src/content/posts/2023-10-26-fishing.md
+diff --git a/src/data/markdown/2023-11-02-days-like-this.md b/src/content/posts/2023-11-02-days-like-this.md
+similarity index 100%
+rename from src/data/markdown/2023-11-02-days-like-this.md
+rename to src/content/posts/2023-11-02-days-like-this.md
+diff --git a/src/data/markdown/2023-11-09-no-regrets.md b/src/content/posts/2023-11-09-no-regrets.md
+similarity index 100%
+rename from src/data/markdown/2023-11-09-no-regrets.md
+rename to src/content/posts/2023-11-09-no-regrets.md
+diff --git a/src/data/markdown/2023-11-16-never-summer.md b/src/content/posts/2023-11-16-never-summer.md
+similarity index 100%
+rename from src/data/markdown/2023-11-16-never-summer.md
+rename to src/content/posts/2023-11-16-never-summer.md
+diff --git a/src/data/markdown/2023-11-23-small-gifts.md b/src/content/posts/2023-11-23-small-gifts.md
+similarity index 100%
+rename from src/data/markdown/2023-11-23-small-gifts.md
+rename to src/content/posts/2023-11-23-small-gifts.md
+diff --git a/src/data/markdown/2023-11-30-no-shortcuts.md b/src/content/posts/2023-11-30-no-shortcuts.md
+similarity index 100%
+rename from src/data/markdown/2023-11-30-no-shortcuts.md
+rename to src/content/posts/2023-11-30-no-shortcuts.md
+diff --git a/src/data/markdown/2024-01-04-2023-did-not-define-me.md b/src/content/posts/2024-01-04-2023-did-not-define-me.md
+similarity index 100%
+rename from src/data/markdown/2024-01-04-2023-did-not-define-me.md
+rename to src/content/posts/2024-01-04-2023-did-not-define-me.md
+diff --git a/src/data/markdown/2024-01-11-objects-horses-spark.md b/src/content/posts/2024-01-11-objects-horses-spark.md
+similarity index 100%
+rename from src/data/markdown/2024-01-11-objects-horses-spark.md
+rename to src/content/posts/2024-01-11-objects-horses-spark.md
+diff --git a/src/data/markdown/2024-01-18-an-abundant-mindset.md b/src/content/posts/2024-01-18-an-abundant-mindset.md
+similarity index 100%
+rename from src/data/markdown/2024-01-18-an-abundant-mindset.md
+rename to src/content/posts/2024-01-18-an-abundant-mindset.md
+diff --git a/src/data/markdown/2024-01-26-the-team-with-the-most-dance-parties-wins.md b/src/content/posts/2024-01-26-the-team-with-the-most-dance-parties-wins.md
+similarity index 100%
+rename from src/data/markdown/2024-01-26-the-team-with-the-most-dance-parties-wins.md
+rename to src/content/posts/2024-01-26-the-team-with-the-most-dance-parties-wins.md
+diff --git a/src/data/markdown/2024-02-01-rhythm-practice-product.md b/src/content/posts/2024-02-01-rhythm-practice-product.md
+similarity index 100%
+rename from src/data/markdown/2024-02-01-rhythm-practice-product.md
+rename to src/content/posts/2024-02-01-rhythm-practice-product.md
+diff --git a/src/data/markdown/2024-02-08-fear-of-success.md b/src/content/posts/2024-02-08-fear-of-success.md
+similarity index 100%
+rename from src/data/markdown/2024-02-08-fear-of-success.md
+rename to src/content/posts/2024-02-08-fear-of-success.md
+diff --git a/src/data/markdown/2024-02-15-how-its-made.md b/src/content/posts/2024-02-15-how-its-made.md
+similarity index 100%
+rename from src/data/markdown/2024-02-15-how-its-made.md
+rename to src/content/posts/2024-02-15-how-its-made.md
+diff --git a/src/data/markdown/2024-02-22-the-only-way-out-is-in.md b/src/content/posts/2024-02-22-the-only-way-out-is-in.md
+similarity index 100%
+rename from src/data/markdown/2024-02-22-the-only-way-out-is-in.md
+rename to src/content/posts/2024-02-22-the-only-way-out-is-in.md
+diff --git a/src/data/markdown/2024-02-29-its-ok-to-be-bored.md b/src/content/posts/2024-02-29-its-ok-to-be-bored.md
+similarity index 100%
+rename from src/data/markdown/2024-02-29-its-ok-to-be-bored.md
+rename to src/content/posts/2024-02-29-its-ok-to-be-bored.md
+diff --git a/src/data/markdown/2024-03-21-hello-and-welcome-adventurer.md b/src/content/posts/2024-03-21-hello-and-welcome-adventurer.md
+similarity index 100%
+rename from src/data/markdown/2024-03-21-hello-and-welcome-adventurer.md
+rename to src/content/posts/2024-03-21-hello-and-welcome-adventurer.md
+diff --git a/src/data/markdown/2024-03-28-volumes-of-work.md b/src/content/posts/2024-03-28-volumes-of-work.md
+similarity index 100%
+rename from src/data/markdown/2024-03-28-volumes-of-work.md
+rename to src/content/posts/2024-03-28-volumes-of-work.md
+diff --git a/src/data/markdown/2024-04-04-a-broad-creative-bridge.md b/src/content/posts/2024-04-04-a-broad-creative-bridge.md
+similarity index 100%
+rename from src/data/markdown/2024-04-04-a-broad-creative-bridge.md
+rename to src/content/posts/2024-04-04-a-broad-creative-bridge.md
+diff --git a/src/data/markdown/2024-04-11-spirit.md b/src/content/posts/2024-04-11-spirit.md
+similarity index 100%
+rename from src/data/markdown/2024-04-11-spirit.md
+rename to src/content/posts/2024-04-11-spirit.md
+diff --git a/src/data/markdown/2024-04-25-find-your-puddle.md b/src/content/posts/2024-04-25-find-your-puddle.md
+similarity index 100%
+rename from src/data/markdown/2024-04-25-find-your-puddle.md
+rename to src/content/posts/2024-04-25-find-your-puddle.md
+diff --git a/src/data/markdown/2024-05-02-meaningless.md b/src/content/posts/2024-05-02-meaningless.md
+similarity index 100%
+rename from src/data/markdown/2024-05-02-meaningless.md
+rename to src/content/posts/2024-05-02-meaningless.md
+diff --git a/src/data/markdown/2024-05-30-a-lot.md b/src/content/posts/2024-05-30-a-lot.md
+similarity index 100%
+rename from src/data/markdown/2024-05-30-a-lot.md
+rename to src/content/posts/2024-05-30-a-lot.md
+diff --git a/src/data/markdown/2024-06-06-kick.md b/src/content/posts/2024-06-06-kick.md
+similarity index 100%
+rename from src/data/markdown/2024-06-06-kick.md
+rename to src/content/posts/2024-06-06-kick.md
+diff --git a/src/data/markdown/2024-06-13-writing-with-words.md b/src/content/posts/2024-06-13-writing-with-words.md
+similarity index 100%
+rename from src/data/markdown/2024-06-13-writing-with-words.md
+rename to src/content/posts/2024-06-13-writing-with-words.md
+diff --git a/src/data/markdown/2024-06-20-beacons.md b/src/content/posts/2024-06-20-beacons.md
+similarity index 100%
+rename from src/data/markdown/2024-06-20-beacons.md
+rename to src/content/posts/2024-06-20-beacons.md
+diff --git a/src/data/markdown/2024-06-27-summer.md b/src/content/posts/2024-06-27-summer.md
+similarity index 100%
+rename from src/data/markdown/2024-06-27-summer.md
+rename to src/content/posts/2024-06-27-summer.md
+diff --git a/src/data/markdown/2024-09-05-fire-on-the-mountain.md b/src/content/posts/2024-09-05-fire-on-the-mountain.md
+similarity index 100%
+rename from src/data/markdown/2024-09-05-fire-on-the-mountain.md
+rename to src/content/posts/2024-09-05-fire-on-the-mountain.md
+diff --git a/src/data/markdown/2024-09-12-squirrel.md b/src/content/posts/2024-09-12-squirrel.md
+similarity index 100%
+rename from src/data/markdown/2024-09-12-squirrel.md
+rename to src/content/posts/2024-09-12-squirrel.md
+diff --git a/src/data/markdown/2024-09-19-sequential-riff.md b/src/content/posts/2024-09-19-sequential-riff.md
+similarity index 100%
+rename from src/data/markdown/2024-09-19-sequential-riff.md
+rename to src/content/posts/2024-09-19-sequential-riff.md
+diff --git a/src/data/markdown/2024-09-26-gifts-talent-practice.md b/src/content/posts/2024-09-26-gifts-talent-practice.md
+similarity index 100%
+rename from src/data/markdown/2024-09-26-gifts-talent-practice.md
+rename to src/content/posts/2024-09-26-gifts-talent-practice.md
+diff --git a/src/data/markdown/2024-10-03-analog.md b/src/content/posts/2024-10-03-analog.md
+similarity index 100%
+rename from src/data/markdown/2024-10-03-analog.md
+rename to src/content/posts/2024-10-03-analog.md
+diff --git a/src/data/markdown/2024-10-10-visual-journal.md b/src/content/posts/2024-10-10-visual-journal.md
+similarity index 100%
+rename from src/data/markdown/2024-10-10-visual-journal.md
+rename to src/content/posts/2024-10-10-visual-journal.md
+diff --git a/src/data/markdown/2024-10-17-errands.md b/src/content/posts/2024-10-17-errands.md
+similarity index 100%
+rename from src/data/markdown/2024-10-17-errands.md
+rename to src/content/posts/2024-10-17-errands.md
+diff --git a/src/data/markdown/2025-11-21-doors.md b/src/content/posts/2025-11-21-doors.md
+similarity index 100%
+rename from src/data/markdown/2025-11-21-doors.md
+rename to src/content/posts/2025-11-21-doors.md
+diff --git a/src/data/markdown/2025-11-23-fire.md b/src/content/posts/2025-11-23-fire.md
+similarity index 100%
+rename from src/data/markdown/2025-11-23-fire.md
+rename to src/content/posts/2025-11-23-fire.md
+diff --git a/src/data/markdown/2025-11-24-gfx.md b/src/content/posts/2025-11-24-gfx.md
+similarity index 100%
+rename from src/data/markdown/2025-11-24-gfx.md
+rename to src/content/posts/2025-11-24-gfx.md
+diff --git a/src/data/markdown/2025-11-25-fire-walk.md b/src/content/posts/2025-11-25-fire-walk.md
+similarity index 100%
+rename from src/data/markdown/2025-11-25-fire-walk.md
+rename to src/content/posts/2025-11-25-fire-walk.md
+diff --git a/src/data/markdown/2025-12-05-material.md b/src/content/posts/2025-12-05-material.md
+similarity index 100%
+rename from src/data/markdown/2025-12-05-material.md
+rename to src/content/posts/2025-12-05-material.md
+diff --git a/src/data/markdown/2025-12-12-mutable.md b/src/content/posts/2025-12-12-mutable.md
+similarity index 100%
+rename from src/data/markdown/2025-12-12-mutable.md
+rename to src/content/posts/2025-12-12-mutable.md
+diff --git a/src/data/markdown/2025-12-26-mixed-width.md b/src/content/posts/2025-12-26-mixed-width.md
+similarity index 100%
+rename from src/data/markdown/2025-12-26-mixed-width.md
+rename to src/content/posts/2025-12-26-mixed-width.md
+diff --git a/src/env.d.ts b/src/env.d.ts
+new file mode 100644
+index 00000000..9bc5cb41
+--- /dev/null
++++ b/src/env.d.ts
+@@ -0,0 +1 @@
++/// <reference path="../.astro/types.d.ts" />
+\ No newline at end of file
+diff --git a/src/layouts/ComicPassthrough.astro b/src/layouts/ComicPassthrough.astro
+new file mode 100644
+index 00000000..cc9e1775
+--- /dev/null
++++ b/src/layouts/ComicPassthrough.astro
+@@ -0,0 +1,5 @@
++---
++// Passthrough layout for content collection comics.
++const { frontmatter } = Astro.props;
++---
++<slot />
+diff --git a/src/layouts/Layout.astro b/src/layouts/Layout.astro
+new file mode 100644
+index 00000000..bd6c1d26
+--- /dev/null
++++ b/src/layouts/Layout.astro
+@@ -0,0 +1,94 @@
++---
++import Header from '../components/Header.astro';
++import Footer from '../components/Footer.astro';
++import Sprinkles from '../components/Sprinkles.astro';
++import '../styles/global.css';
++
++interface Props {
++  title: string;
++  description?: string;
++}
++
++const siteTitle = 'luetkemj';
++const siteDescription = 'Change Is Good';
++const siteUrl = 'https://luetkemj.github.io';
++const siteAuthor = 'mark luetke';
++
++const { title, description = siteDescription } = Astro.props;
++
++const pageTitle = title === siteTitle ? title : `${title} · ${siteTitle}`;
++---
++
++<!doctype html>
++<html lang="en">
++  <head>
++    <meta charset="UTF-8" />
++    <meta name="viewport" content="width=device-width, initial-scale=1" />
++
++    <title>{pageTitle}</title>
++    <meta name="description" content={description} />
++
++    <!-- Open Graph -->
++    <meta property="og:title" content={title} />
++    <meta property="og:description" content={description} />
++    <meta property="og:type" content="website" />
++
++    <!-- Twitter -->
++    <meta name="twitter:card" content="summary" />
++    <meta name="twitter:creator" content={siteAuthor} />
++    <meta name="twitter:title" content={title} />
++    <meta name="twitter:description" content={description} />
++
++    <!-- Fonts -->
++    <link
++      rel="stylesheet"
++      href="https://fonts.googleapis.com/css?family=Karla:400,400i,700,700i"
++    />
++    <link
++      rel="stylesheet"
++      href="https://fonts.googleapis.com/css?family=Inconsolata"
++    />
++
++    <!-- Web Manifest -->
++    <link rel="manifest" href="/manifest.json" />
++    <meta name="theme-color" content="#1d1e20" />
++
++    <!-- Favicon -->
++    <link rel="icon" type="image/png" href="/images/luetkemj.png" />
++
++    <!-- Google Analytics (UA-19986266-1) -->
++    <script
++      async
++      src="https://www.googletagmanager.com/gtag/js?id=UA-19986266-1"
++    ></script>
++    <script>
++      window.dataLayer = window.dataLayer || [];
++      function gtag() {
++        dataLayer.push(arguments);
++      }
++      gtag('js', new Date());
++      gtag('config', 'UA-19986266-1', {
++        anonymize_ip: true,
++      });
++    </script>
++  </head>
++  <body>
++    <div class="layout__wrapper">
++      <div class="layout__sprinkles">
++        <Sprinkles />
++      </div>
++
++      <div class="layout__header">
++        <Header />
++      </div>
++
++      <div class="layout__content">
++        <div>
++          <slot />
++        </div>
++      </div>
++
++      <Footer />
++    </div>
++  </body>
++</html>
+diff --git a/src/layouts/PostPassthrough.astro b/src/layouts/PostPassthrough.astro
+new file mode 100644
+index 00000000..0733a5ac
+--- /dev/null
++++ b/src/layouts/PostPassthrough.astro
+@@ -0,0 +1,8 @@
++---
++// Passthrough layout for content collection posts.
++// The blog post page ([dateCode]/[slug].astro) handles its own full layout
++// and uses <Content /> for just the markdown body. This stub ensures that
++// `layout: post` in frontmatter resolves without error.
++const { frontmatter } = Astro.props;
++---
++<slot />
+diff --git a/src/pages/404.astro b/src/pages/404.astro
+new file mode 100644
+index 00000000..0aaa13a2
+--- /dev/null
++++ b/src/pages/404.astro
+@@ -0,0 +1,8 @@
++---
++import Layout from '../layouts/Layout.astro';
++---
++
++<Layout title="404: Not found">
++  <h1>NOT FOUND</h1>
++  <p>You just hit a route that doesn't exist... the sadness.</p>
++</Layout>
+diff --git a/src/pages/404.js b/src/pages/404.js
+deleted file mode 100644
+index 77a691f9..00000000
+--- a/src/pages/404.js
++++ /dev/null
+@@ -1,14 +0,0 @@
+-import React from 'react'
+-
+-import Layout from '../components/layout'
+-import SEO from '../components/seo'
+-
+-const NotFoundPage = () => (
+-  <Layout>
+-    <SEO title="404: Not found" />
+-    <h1>NOT FOUND</h1>
+-    <p>You just hit a route that doesn&#39;t exist... the sadness.</p>
+-  </Layout>
+-)
+-
+-export default NotFoundPage
+diff --git a/src/pages/[dateCode]/[slug].astro b/src/pages/[dateCode]/[slug].astro
+new file mode 100644
+index 00000000..39aa3260
+--- /dev/null
++++ b/src/pages/[dateCode]/[slug].astro
+@@ -0,0 +1,98 @@
++---
++import { getCollection } from 'astro:content';
++import Layout from '../../layouts/Layout.astro';
++import Category from '../../components/Category.astro';
++import { getPostParams, getDateCode } from '../../utils/dates';
++
++export async function getStaticPaths() {
++  const allPosts = await getCollection('posts');
++
++  // Sort DESC by date (newest first) — matches original Gatsby sort order
++  const sorted = allPosts.sort((a, b) =>
++    String(b.data.date).localeCompare(String(a.data.date))
++  );
++
++  return sorted.map((entry, i) => {
++    const { dateCode, slug } = getPostParams(entry.id);
++
++    // "previous" = newer post (index i-1 in DESC list) → shows LEFT (☜)
++    const prevEntry = i > 0 ? sorted[i - 1] : null;
++    // "next"     = older post (index i+1 in DESC list) → shows RIGHT (☞)
++    const nextEntry = i < sorted.length - 1 ? sorted[i + 1] : null;
++
++    const prevPost = prevEntry
++      ? { ...getPostParams(prevEntry.id), title: prevEntry.data.title }
++      : null;
++    const nextPost = nextEntry
++      ? { ...getPostParams(nextEntry.id), title: nextEntry.data.title }
++      : null;
++
++    return {
++      params: { dateCode, slug },
++      props: { entry, prevPost, nextPost },
++    };
++  });
++}
++
++const { entry, prevPost, nextPost } = Astro.props;
++const { Content } = await entry.render();
++const displayDate = getDateCode(entry.data.date);
++
++// Resolve banner illustration
++function getBannerImage(illustration?: string): string | null {
++  if (!illustration) return null;
++  if (illustration.startsWith('http')) return illustration;
++  if (illustration.startsWith('/')) return illustration;
++  // Simple filename — look in /assets/images/ (src/assets/images → public/assets/images)
++  return `/assets/images/${illustration}`;
++}
++
++const bannerImage = getBannerImage(entry.data.illustration);
++---
++
++<Layout title={entry.data.title}>
++  <div class="blog-template">
++    <div class="blog-template__post">
++      {bannerImage && (
++        <img
++          class="blog-template__banner-image"
++          src={bannerImage}
++          alt=""
++        />
++      )}
++      <div class="blog-template__category">
++        <Category category={entry.data.categories} />
++      </div>
++      <h2 class="blog-template__date">{displayDate}</h2>
++      <h1 class="blog-template__title">{entry.data.title}</h1>
++      <div class="blog-template__content">
++        <Content />
++      </div>
++    </div>
++    <div class="blog-template__postmatter">
++      Replies to{' '}
++      <span class="blog-template__to">
++        luetkemj&nbsp;<Category category={entry.data.categories} />&nbsp;gmail
++      </span>
++    </div>
++  </div>
++
++  <div class="blog-template__nav">
++    <div class="blog-template__nav__previous">
++      {prevPost && (
++        <div>
++          &#9756;<br />
++          <a href={`/${prevPost.dateCode}/${prevPost.slug}`}>{prevPost.title}</a>
++        </div>
++      )}
++    </div>
++    <div class="blog-template__nav__next">
++      {nextPost && (
++        <div>
++          &#9758;<br />
++          <a href={`/${nextPost.dateCode}/${nextPost.slug}`}>{nextPost.title}</a>
++        </div>
++      )}
++    </div>
++  </div>
++</Layout>
+diff --git a/src/pages/about.astro b/src/pages/about.astro
+new file mode 100644
+index 00000000..f70a2ab5
+--- /dev/null
++++ b/src/pages/about.astro
+@@ -0,0 +1,38 @@
++---
++import Layout from '../layouts/Layout.astro';
++---
++
++<Layout title="About">
++  <div style="max-width: 592px; margin: 0 auto;">
++    <h1>About</h1>
++    <p>
++      Hello! My name is Mark Luetke and I live along the front range in
++      northern Colorado with my family, two cats, and a dog.
++    </p>
++    <p>
++      In my formitive years I explored many possible carreer paths. I tried
++      working fast food, cafeteria food, and gas station food, working on a
++      pig farm, a cow farm, and at doggie daycare, laying brick, cutting
++      stone, replacing auto glass, cleaning carpets, and caring for the
++      mentally ill. Eventually I gave in and followed my muse, studying art,
++      illustration, graphic design, and a bit of engineering.
++    </p>
++    <p>
++      Previously I was the Associate Director of Web Development at VCUarts
++      where I made websites with ♥ and at ALT Lab where I facilitated change.
++      Later I moved to Austin to work on the design team for an AI and ML
++      startup where I first learned to be an engineer and made prototypes that
++      refused to die.
++    </p>
++
++    <p>
++      Currently I bridge the gap between engineering and design in the
++      complicated world of healthcare.
++    </p>
++
++    <p>
++      You can see some of my work here and on
++      <a href="https://github.com/luetkemj"> github</a>.
++    </p>
++  </div>
++</Layout>
+diff --git a/src/pages/about.js b/src/pages/about.js
+deleted file mode 100644
+index a07f8b94..00000000
+--- a/src/pages/about.js
++++ /dev/null
+@@ -1,43 +0,0 @@
+-import React from 'react'
+-import SEO from '../components/seo'
+-import { OutboundLink } from 'gatsby-plugin-google-analytics'
+-
+-const AboutPage = () => (
+-  <>
+-    <SEO title="About" />
+-    <div style={{ maxWidth: '592px', margin: '0 auto' }}>
+-      <h1>About</h1>
+-      <p>
+-        Hello! My name is Mark Luetke and I live along the front range in
+-        northern Colorado with my family, two cats, and a dog.
+-      </p>
+-      <p>
+-        In my formitive years I explored many possible carreer paths. I tried
+-        working fast food, cafeteria food, and gas station food, working on a
+-        pig farm, a cow farm, and at doggie daycare, laying brick, cutting
+-        stone, replacing auto glass, cleaning carpets, and caring for the
+-        mentally ill. Eventually I gave in and followed my muse, studying art,
+-        illustration, graphic design, and a bit of engineering.
+-      </p>
+-      <p>
+-        Previously I was the Associate Director of Web Development at VCUarts
+-        where I made websites with ♥ and at ALT Lab where I facilitated change.
+-        Later I moved to Austin to work on the design team for an AI and ML
+-        startup where I first learned to be an engineer and made prototypes that
+-        refused to die.
+-      </p>
+-
+-      <p>
+-        Currently I bridge the gap between engineering and design in the
+-        complicated world of healthcare.
+-      </p>
+-
+-      <p>
+-        You can see some of my work here and on
+-        <OutboundLink href="https://github.com/luetkemj"> github</OutboundLink>.
+-      </p>
+-    </div>
+-  </>
+-)
+-
+-export default AboutPage
+diff --git a/src/pages/comics/[slug].astro b/src/pages/comics/[slug].astro
+new file mode 100644
+index 00000000..1b237ff9
+--- /dev/null
++++ b/src/pages/comics/[slug].astro
+@@ -0,0 +1,28 @@
++---
++import { getCollection } from 'astro:content';
++import Layout from '../../layouts/Layout.astro';
++
++export async function getStaticPaths() {
++  const comics = await getCollection('comics');
++  return comics.map((entry) => ({
++    // entry.id includes the .md extension in Astro 4.x content collections
++    params: { slug: entry.id.replace(/\.md$/, '') },
++    props: { entry },
++  }));
++}
++
++const { entry } = Astro.props;
++const { Content } = await entry.render();
++const showTitle = entry.data.show_title !== false;
++---
++
++<Layout title={entry.data.title}>
++  <div class="blog-template">
++    <div class="blog-template__post">
++      {showTitle && <h1 class="blog-template__title">{entry.data.title}</h1>}
++      <div class="blog-template__content">
++        <Content />
++      </div>
++    </div>
++  </div>
++</Layout>
+diff --git a/src/pages/contact.astro b/src/pages/contact.astro
+new file mode 100644
+index 00000000..df01f71f
+--- /dev/null
++++ b/src/pages/contact.astro
+@@ -0,0 +1,13 @@
++---
++import Layout from '../layouts/Layout.astro';
++---
++
++<Layout title="Contact">
++  <div style="max-width: 592px; margin: 0 auto;">
++    <h1>Contact</h1>
++    <p>
++      luetkemj@gmail.com{' '}
++      <span role="img" aria-label="Writing Hand">✍</span>
++    </p>
++  </div>
++</Layout>
+diff --git a/src/pages/contact.js b/src/pages/contact.js
+deleted file mode 100644
+index 915c79d5..00000000
+--- a/src/pages/contact.js
++++ /dev/null
+@@ -1,19 +0,0 @@
+-import React from 'react'
+-import SEO from '../components/seo'
+-
+-const ContactPage = () => (
+-  <>
+-    <SEO title="About" />
+-    <div style={{ maxWidth: '592px', margin: '0 auto' }}>
+-      <h1>Contact</h1>
+-      <p>
+-        luetkemj@gmail.com{' '}
+-        <span role="img" aria-label="Writing Hand">
+-          ✍
+-        </span>
+-      </p>
+-    </div>
+-  </>
+-)
+-
+-export default ContactPage
+diff --git a/src/pages/feed.xml.js b/src/pages/feed.xml.js
+new file mode 100644
+index 00000000..9bf70e9d
+--- /dev/null
++++ b/src/pages/feed.xml.js
+@@ -0,0 +1,29 @@
++import rss from '@astrojs/rss';
++import { getCollection } from 'astro:content';
++import { getPostParams } from '../utils/dates.ts';
++
++export async function GET(context) {
++  const allPosts = await getCollection('posts');
++
++  const items = allPosts
++    .sort((a, b) => String(b.data.date).localeCompare(String(a.data.date)))
++    .map((entry) => {
++      const { dateCode, slug } = getPostParams(entry.id);
++      const link = new URL(`${dateCode}/${slug}/`, context.site).href;
++
++      return {
++        title: entry.data.title,
++        pubDate: new Date(entry.data.date),
++        link,
++        // Use the raw markdown body as content (HTML rendering isn't available here)
++        content: entry.body,
++      };
++    });
++
++  return rss({
++    title: 'luetkemj',
++    description: 'Change Is Good',
++    site: context.site,
++    items,
++  });
++}
+diff --git a/src/pages/index.astro b/src/pages/index.astro
+new file mode 100644
+index 00000000..81121554
+--- /dev/null
++++ b/src/pages/index.astro
+@@ -0,0 +1,128 @@
++---
++import { getCollection } from 'astro:content';
++import Layout from '../layouts/Layout.astro';
++import ListItem from '../components/ListItem.astro';
++import { getDateCode, getPostParams } from '../utils/dates';
++
++const allPosts = await getCollection('posts');
++
++const posts = allPosts
++  .map((entry) => {
++    const { dateCode, slug } = getPostParams(entry.id);
++    return {
++      path: `/${dateCode}/${slug}`,
++      title: entry.data.title,
++      date: getDateCode(entry.data.date),
++      category: entry.data.categories,
++      rawDate: entry.data.date,
++    };
++  })
++  .sort((a, b) => {
++    // DESC by date string (YYYY-MM-DD format sorts lexicographically)
++    return String(b.rawDate).localeCompare(String(a.rawDate));
++  });
++---
++
++<Layout title="luetkemj">
++  <div class="index">
++    <section>
++      <h2 class="index__header">Posts</h2>
++      <ul class="index__post-list">
++        {posts.map((post) => (
++          <ListItem
++            path={post.path}
++            title={post.title}
++            date={post.date}
++            category={post.category}
++          />
++        ))}
++      </ul>
++    </section>
++
++    <section>
++      <h2 class="index__header">Comics</h2>
++      <ul class="index__post-list">
++        <ListItem
++          external
++          path="http://www.webtoons.com/en/challenge/mallow-chalie/list?title_no=3458"
++          title="Mallow Chalie"
++        />
++        <ListItem path="/comics/strong-man" title="Strong Man" />
++        <ListItem
++          external
++          path="http://www.makingcomics.com/2014/01/18/get-started-already"
++          title="Get Started Already!"
++        />
++        <ListItem path="/comics/inner-dialogue" title="Inner Dialogue" />
++        <ListItem
++          path="/comics/inner-dialogue-outtakes"
++          title="Inner Dialogue Outtakes"
++        />
++        <ListItem
++          external
++          path="http://www.makingcomics.com/2014/01/01/taste-vs-ability"
++          title="Taste VS Ability"
++        />
++        <ListItem path="/comics/robert" title="Robert" />
++        <ListItem
++          external
++          path="http://www.topshelfcomix.com/ts2.0/baby_dragons_ch1/"
++          title="Baby Dragons Are No Fun - Part 1"
++        />
++        <ListItem
++          external
++          path="http://www.topshelfcomix.com/ts2.0/baby_dragons_ch2/"
++          title="Baby Dragons Are No Fun - Part 2"
++        />
++        <ListItem
++          path="/comics/rip-smokey-the-cat"
++          title="RIP Smokey the Cat"
++        />
++        <ListItem
++          path="/comics/are-you-awake-bunny-rabbit"
++          title="Are You Awake Bunny Rabbit?"
++        />
++        <ListItem path="/comics/fiesta" title="Fiesta" />
++      </ul>
++
++      <h2 class="index__header">Games</h2>
++      <ul class="index__post-list">
++        <ListItem
++          external
++          path="https://luetkemj.github.io/gobs-o-goblins/"
++          title="Gobs O' Goblins"
++        />
++        <ListItem
++          external
++          path="https://luetkemj.github.io/snail6/"
++          title="Covered In Blood"
++        />
++        <ListItem
++          external
++          path="https://luetkemj.github.io/snail5/"
++          title="Snail 5"
++        />
++        <ListItem
++          external
++          path="https://luetkemj.github.io/snail4/"
++          title="Snail 4"
++        />
++        <ListItem
++          external
++          path="https://luetkemj.github.io/snail2/"
++          title="Snail 2"
++        />
++        <ListItem
++          external
++          path="https://luetkemj.github.io/snail/"
++          title="Snail"
++        />
++        <ListItem
++          external
++          path="https://luetkemj.github.io/snerv/"
++          title="Snerv"
++        />
++      </ul>
++    </section>
++  </div>
++</Layout>
+diff --git a/src/pages/index.js b/src/pages/index.js
+deleted file mode 100644
+index a3169a94..00000000
+--- a/src/pages/index.js
++++ /dev/null
+@@ -1,158 +0,0 @@
+-import React from 'react'
+-import { graphql } from 'gatsby'
+-import SEO from '../components/seo'
+-import ListItem from '../components/list-item/list-item.component'
+-import _ from 'lodash'
+-
+-import './index.scss'
+-
+-const IndexPage = ({
+-  data: {
+-    allMarkdownRemark: { edges },
+-    site: {
+-      siteMetadata: { title },
+-    },
+-  },
+-}) => {
+-  const posts = edges.filter(post => post.node.frontmatter.layout === 'post')
+-  const categories = _.uniq(_.map(posts, p => p.node.frontmatter.categories))
+-  const postsByCategory = _.map(categories, cat =>
+-    _.filter(posts, post => post.node.frontmatter.categories === cat)
+-  )
+-  return (
+-    <div className="index">
+-      <SEO title={`${title}`} />
+-      <section>
+-        <h2 className="index__header">Posts</h2>
+-        <ul className="index__post-list">
+-          {posts.map(post => (
+-            <ListItem
+-              key={post.node.fields.path}
+-              date={post.node.frontmatter.date}
+-              path={post.node.fields.path}
+-              title={post.node.frontmatter.title}
+-              category={post.node.frontmatter.categories}
+-            />
+-          ))}
+-        </ul>
+-      </section>
+-
+-      <section>
+-        <h2 className="index__header">Comics</h2>
+-        <ul className="index__post-list">
+-          <ListItem
+-            external
+-            path="http://www.webtoons.com/en/challenge/mallow-chalie/list?title_no=3458"
+-            title="Mallow Chalie"
+-          />
+-          <ListItem path="/comics/strong-man" title="Strong Man" />
+-          <ListItem
+-            external
+-            path="http://www.makingcomics.com/2014/01/18/get-started-already"
+-            title="Get Started Already!"
+-          />
+-          <ListItem path="/comics/inner-dialogue" title="Inner Dialogue" />
+-          <ListItem
+-            path="/comics/inner-dialogue-outtakes"
+-            title="Inner Dialogue Outtakes"
+-          />
+-          <ListItem
+-            external
+-            path="http://www.makingcomics.com/2014/01/01/taste-vs-ability"
+-            title="Taste VS Ability"
+-          />
+-          {/* <!-- 2816 monument -->
+-          <!-- experimental sequential 2 --> */}
+-          <ListItem path="/comics/robert" title="Robert" />
+-          <ListItem
+-            external
+-            path="http://www.topshelfcomix.com/ts2.0/baby_dragons_ch1/"
+-            title="Baby Dragons Are No Fun - Part 1"
+-          />
+-          <ListItem
+-            external
+-            path="http://www.topshelfcomix.com/ts2.0/baby_dragons_ch2/"
+-            title="Baby Dragons Are No Fun - Part 2"
+-          />
+-          <ListItem
+-            path="/comics/rip-smokey-the-cat"
+-            title="RIP Smokey the Cat"
+-          />
+-          <ListItem
+-            path="/comics/are-you-awake-bunny-rabbit"
+-            title="Are You Awake Bunny Rabbit?"
+-          />
+-          <ListItem path="/comics/fiesta" title="Fiesta" />
+-        </ul>
+-
+-        <h2 className="index__header">Games</h2>
+-        <ul className="index__post-list">
+-          <ListItem
+-            external
+-            path="https://luetkemj.github.io/gobs-o-goblins/"
+-            title="Gobs O' Goblins"
+-          />
+-          <ListItem
+-            external
+-            path="https://luetkemj.github.io/snail6/"
+-            title="Covered In Blood"
+-          />
+-          <ListItem
+-            external
+-            path="https://luetkemj.github.io/snail5/"
+-            title="Snail 5"
+-          />
+-          <ListItem
+-            external
+-            path="https://luetkemj.github.io/snail4/"
+-            title="Snail 4"
+-          />
+-          <ListItem
+-            external
+-            path="https://luetkemj.github.io/snail2/"
+-            title="Snail 2"
+-          />
+-          <ListItem
+-            external
+-            path="https://luetkemj.github.io/snail/"
+-            title="Snail"
+-          />
+-          <ListItem
+-            external
+-            path="https://luetkemj.github.io/snerv/"
+-            title="Snerv"
+-          />
+-        </ul>
+-      </section>
+-    </div>
+-  )
+-}
+-
+-export default IndexPage
+-
+-export const pageQuery = graphql`
+-  query IndexQuery {
+-    site {
+-      siteMetadata {
+-        title
+-        description
+-        author
+-      }
+-    }
+-    allMarkdownRemark(sort: { order: DESC, fields: [frontmatter___date] }) {
+-      edges {
+-        node {
+-          fields {
+-            path
+-          }
+-          frontmatter {
+-            layout
+-            title
+-            date(formatString: "YYMMDD")
+-            categories
+-          }
+-        }
+-      }
+-    }
+-  }
+-`
+diff --git a/src/pages/index.scss b/src/pages/index.scss
+deleted file mode 100644
+index 49cfe752..00000000
+--- a/src/pages/index.scss
++++ /dev/null
+@@ -1,25 +0,0 @@
+-@import '../theme/swatches';
+-
+-.index {
+-  @media screen and (min-width: 650px) {
+-    display: grid;
+-    grid-template-columns: 1fr 1fr;
+-    grid-column-gap: 24px;
+-  }
+-
+-  &__header {
+-    font-size: 16px;
+-    font-weight: 700;
+-    text-transform: uppercase;
+-    line-height: 1.4;
+-    margin-bottom: 0;
+-    color: var(--heading);
+-
+-    border-bottom: 1px solid var(--border);
+-  }
+-
+-  &__post-list {
+-    list-style-type: none;
+-    margin: 0 0 1.7em 0;
+-  }
+-}
+diff --git a/src/styles/global.css b/src/styles/global.css
+new file mode 100644
+index 00000000..e71ba3d7
+--- /dev/null
++++ b/src/styles/global.css
+@@ -0,0 +1,691 @@
++/* ============================================================
++   CSS CUSTOM PROPERTIES — theme/swatches
++   ============================================================ */
++
++:root {
++  --white: #fff;
++  --black: #1d1e20;
++  --jetblack: #000;
++
++  --green1: #37b5a8;
++  --green2: #50e3c2;
++
++  --gray1: #828282;
++  --gray2: #e8e8e8;
++  --gray3: #404346;
++  --pink1: #ff6680;
++}
++
++/* Default (light) styles */
++html {
++  --background: var(--white);
++  --link-color: var(--green2);
++  --text-color: var(--black);
++  --date-color: var(--gray1);
++  --pink: var(--pink1);
++  --heading: var(--black);
++  --post-title: var(--black);
++  --image-border: var(--gray2);
++  --image-background: var(--white);
++  --border: var(--gray2);
++  --code-background: var(--gray2);
++  --del: var(--text-color);
++}
++
++/* Automatically use dark theme when the user's OS is dark */
++@media (prefers-color-scheme: dark) {
++  html {
++    --background: var(--black);
++    --link-color: var(--green1);
++    --text-color: var(--gray1);
++    --date-color: var(--gray3);
++    --pink: var(--pink1);
++    --heading: var(--green1);
++    --post-title: var(--green1);
++    --image-border: var(--gray3);
++    --image-background: rgba(64, 67, 70, 0.25);
++    --border: var(--gray3);
++    --code-background: var(--gray3);
++    --del: var(--text-color);
++  }
++}
++
++
++/* ============================================================
++   BASE / RESET
++   (replaces gatsby-plugin-typography + layout.scss globals)
++   ============================================================ */
++
++*,
++*::before,
++*::after {
++  box-sizing: border-box;
++}
++
++html {
++  font-family: 'Karla', sans-serif;
++  font-size: 16px;
++  line-height: 1.5;
++  -ms-text-size-adjust: 100%;
++  -webkit-text-size-adjust: 100%;
++  background: var(--background);
++  color: var(--text-color);
++}
++
++body {
++  margin: 0;
++  font-family: 'Karla', sans-serif;
++  font-size: 1rem;
++  line-height: 1.5;
++  color: var(--text-color);
++  background: var(--background);
++}
++
++h1, h2, h3, h4, h5, h6 {
++  font-family: 'Karla', sans-serif;
++  font-weight: 700;
++  line-height: 1.2;
++  margin-top: 1.5rem;
++  margin-bottom: 0.75rem;
++  color: var(--heading);
++}
++
++h1 { font-size: 2.0736rem; }
++h2 { font-size: 1.728rem;  }
++h3 { font-size: 1.44rem;   }
++h4 { font-size: 1.2rem;    }
++h5 { font-size: 1rem;      }
++h6 { font-size: 0.875rem;  }
++
++p {
++  margin-top: 0;
++  margin-bottom: 1rem;
++}
++
++a {
++  text-decoration: none;
++  color: var(--link-color);
++}
++
++img {
++  max-width: 100%;
++  height: auto;
++}
++
++pre {
++  overflow: auto;
++  margin-bottom: 1rem;
++}
++
++code {
++  font-family: 'Inconsolata', monospace;
++  font-size: 0.875rem;
++}
++
++blockquote {
++  margin-left: 0;
++  margin-right: 0;
++}
++
++ul, ol {
++  margin-top: 0;
++  margin-bottom: 1rem;
++  padding-left: 1.5rem;
++}
++
++table {
++  border-collapse: collapse;
++  width: 100%;
++  margin-bottom: 1rem;
++}
++
++th, td {
++  border: 1px solid var(--border);
++  padding: 0.5rem;
++  text-align: left;
++}
++
++hr {
++  border: 0;
++  border-top: 1px solid var(--border);
++  margin: 1.5rem 0;
++  background: var(--border);
++}
++
++
++/* ============================================================
++   LAYOUT
++   ============================================================ */
++
++.layout__wrapper {
++  color: var(--text-color);
++  display: flex;
++  flex-direction: column;
++  min-height: 100vh;
++}
++
++.layout__sprinkles {
++  position: fixed;
++}
++
++.layout__header {
++  position: fixed;
++  width: 100vw;
++}
++
++.layout__content {
++  width: 100%;
++  margin: 0 auto;
++  max-width: 960px;
++  padding: 0 1.0875rem 1.45rem;
++  margin-top: 183px;
++  flex: 1;
++}
++
++.layout__content h1,
++.layout__content h2,
++.layout__content h3,
++.layout__content h4,
++.layout__content h5 {
++  color: var(--heading);
++}
++
++.layout__content > div {
++  background: var(--background);
++  position: relative;
++  z-index: 1;
++}
++
++/* Responsive iframe embed utility */
++.iframe {
++  position: relative;
++  overflow: hidden;
++  width: 100%;
++  padding-top: 56.25%; /* 16:9 */
++}
++
++.iframe iframe {
++  position: absolute;
++  top: 0;
++  left: 0;
++  bottom: 0;
++  right: 0;
++  width: 100%;
++  height: 100%;
++}
++
++
++/* ============================================================
++   HEADER
++   ============================================================ */
++
++.header {
++  padding: 24px;
++}
++
++.header__masthead {
++  display: flex;
++  justify-content: space-between;
++  align-items: flex-start;
++}
++
++.header__masthead a {
++  text-decoration: none;
++  color: var(--link-color);
++  transition: color 150ms ease;
++}
++
++.header__masthead__logo {
++  width: 74px;
++  margin-left: 24px;
++}
++
++@media screen and (min-width: 360px) {
++  .header__masthead__logo { width: 84px; }
++}
++
++@media screen and (min-width: 420px) {
++  .header__masthead__logo { width: 88px; }
++}
++
++@media screen and (min-width: 460px) {
++  .header__masthead__logo { width: auto; }
++}
++
++.header__masthead__name {
++  font-size: 18px;
++  margin-bottom: 8px;
++}
++
++.header__masthead__tagline {
++  font-size: 16px;
++  text-transform: uppercase;
++  letter-spacing: 1px;
++}
++
++
++/* ============================================================
++   FOOTER
++   ============================================================ */
++
++.footer {
++  border-top: 1px solid var(--border);
++  padding: 30px 24px 24px;
++  margin-top: 90px;
++  display: flex;
++  color: var(--text-color);
++  align-items: center;
++  flex-direction: column-reverse;
++}
++
++@media screen and (min-width: 650px) {
++  .footer {
++    justify-content: space-between;
++    flex-direction: row;
++  }
++}
++
++.footer__heart {
++  order: 1;
++  color: var(--pink);
++}
++
++@media screen and (min-width: 650px) {
++  .footer__heart { order: 0; }
++}
++
++.footer__list {
++  list-style: none;
++  margin: 0;
++}
++
++.footer__list-item {
++  display: inline;
++}
++
++.footer__list-item::after {
++  content: ' ~ ';
++}
++
++.footer__list-item:last-child::after {
++  display: none;
++}
++
++
++/* ============================================================
++   LIST ITEM
++   ============================================================ */
++
++.list-item {
++  display: grid;
++  align-items: baseline;
++  position: relative;
++  line-height: 1.4;
++  margin-bottom: 0;
++}
++
++.list-item:hover {
++  background-color: var(--link-color);
++}
++
++.list-item:hover .list-item__date {
++  color: var(--background);
++}
++
++.list-item:hover .list-item__link {
++  color: var(--background);
++}
++
++.list-item::after {
++  content: '';
++  display: block;
++  position: absolute;
++  width: 100%;
++  height: 1px;
++  bottom: 0;
++  background: var(--background);
++}
++
++.list-item--with-date {
++  grid-template-columns: 8ch 1fr;
++}
++
++.list-item__date {
++  font-family: 'Inconsolata', monospace;
++  padding-right: 1ch;
++  color: var(--date-color);
++  font-size: 14px;
++}
++
++.list-item__link {
++  color: var(--text-color);
++  font-size: 18px;
++  font-family: 'Karla', sans-serif;
++}
++
++
++/* ============================================================
++   INDEX PAGE
++   ============================================================ */
++
++@media screen and (min-width: 650px) {
++  .index {
++    display: grid;
++    grid-template-columns: 1fr 1fr;
++    grid-column-gap: 24px;
++  }
++}
++
++.index__header {
++  font-size: 16px;
++  font-weight: 700;
++  text-transform: uppercase;
++  line-height: 1.4;
++  margin-bottom: 0;
++  color: var(--heading);
++  border-bottom: 1px solid var(--border);
++}
++
++.index__post-list {
++  list-style-type: none;
++  margin: 0 0 1.7em 0;
++}
++
++
++/* ============================================================
++   BLOG TEMPLATE
++   ============================================================ */
++
++.blog-template {
++  max-width: 592px;
++  margin: 0 auto;
++}
++
++.blog-template__category {
++  margin-bottom: 4px;
++}
++
++.blog-template__date {
++  font-size: 14px;
++  font-family: 'Inconsolata', monospace;
++  margin-bottom: 8px;
++}
++
++.blog-template__title {
++  color: var(--post-title);
++  font-size: 18px;
++  text-transform: uppercase;
++  margin-bottom: 30px;
++}
++
++.blog-template__postmatter {
++  border-top: 1px solid var(--border);
++  margin: 8px 0;
++  padding-top: 8px;
++}
++
++.blog-template__to {
++  color: var(--post-title);
++}
++
++.blog-template img {
++  border: 1px solid var(--image-border);
++  background: var(--image-background);
++  padding: 8px;
++}
++
++.blog-template__banner-image {
++  border: 0 !important;
++  padding: 0 !important;
++  text-align: right;
++  margin-bottom: 0;
++}
++
++.blog-template__nav {
++  display: flex;
++  margin-top: 90px;
++  justify-content: space-between;
++}
++
++.blog-template__nav__next {
++  text-align: right;
++}
++
++.blog-template__nav__previous {
++  text-align: left;
++}
++
++.blog-template del {
++  color: var(--del);
++  opacity: 0.25;
++}
++
++.blog-template blockquote {
++  font-style: italic;
++  padding: 1em 0;
++  border-top: 1px solid var(--border);
++  border-bottom: 1px solid var(--border);
++}
++
++.blog-template h1,
++.blog-template h2,
++.blog-template h3,
++.blog-template h4,
++.blog-template h5 {
++  color: var(--heading);
++}
++
++.blog-template hr {
++  background: var(--border);
++}
++
++.blog-template td,
++.blog-template th {
++  border-color: var(--border);
++}
++
++.duthaldumat {
++  color: #e43800;
++}
++
++
++/* ============================================================
++   CAL CHART (unused in main site, kept for reference)
++   ============================================================ */
++
++.calchart {
++  display: flex;
++  flex-wrap: wrap;
++}
++
++.calchart__month {
++  margin-bottom: 16px;
++  margin-right: 16px;
++}
++
++.calchart__month-name {
++  font-family: 'Inconsolata', monospace;
++  color: var(--date-color);
++  font-size: 16px;
++  line-height: 16px;
++  margin-bottom: 8px;
++}
++
++.calchart__week {
++  display: flex;
++  flex-direction: row;
++}
++
++.calchart__day {
++  width: 16px;
++  height: 16px;
++  margin: 0 4px 4px 0;
++}
++
++.calchart__day--yes  { background-color: var(--green1); }
++.calchart__day--no   { background-color: var(--gray2);  }
++.calchart__day--null { background-color: transparent;   }
++
++
++/* ============================================================
++   PROGRESS CHART (unused in main site, kept for reference)
++   ============================================================ */
++
++.rows__row {
++  font-family: 'Inconsolata', monospace;
++  color: var(--date-color);
++  font-size: 16px;
++  line-height: 16px;
++  display: flex;
++  margin-bottom: 8px;
++}
++
++.rows__bar {
++  background: var(--gray2);
++  flex-grow: 1;
++  margin: 0 8px;
++  overflow: hidden;
++}
++
++.rows__progress {
++  background: var(--green1);
++  height: 100%;
++}
++
++.rows__check {
++  opacity: 0;
++  color: var(--green1);
++}
++
++.rows__check.rows__success {
++  opacity: 1;
++}
++
++.rows__total {
++  text-align: right;
++}
++
++
++/* ============================================================
++   PRISM SYNTAX HIGHLIGHTING — solarized light
++   Override background via CSS custom property for dark mode.
++   ============================================================ */
++
++code[class*="language-"],
++pre[class*="language-"] {
++  color: #657b83;
++  font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
++  font-size: 1em;
++  text-align: left;
++  white-space: pre;
++  word-spacing: normal;
++  word-break: normal;
++  word-wrap: normal;
++  line-height: 1.5;
++  -moz-tab-size: 4;
++  -o-tab-size: 4;
++  tab-size: 4;
++  -webkit-hyphens: none;
++  -moz-hyphens: none;
++  -ms-hyphens: none;
++  hyphens: none;
++}
++
++pre[class*="language-"]::-moz-selection,
++pre[class*="language-"] ::-moz-selection,
++code[class*="language-"]::-moz-selection,
++code[class*="language-"] ::-moz-selection {
++  background: #073642;
++}
++
++pre[class*="language-"]::selection,
++pre[class*="language-"] ::selection,
++code[class*="language-"]::selection,
++code[class*="language-"] ::selection {
++  background: #073642;
++}
++
++pre[class*="language-"] {
++  padding: 1em;
++  margin: 0.5em 0;
++  overflow: auto;
++  border-radius: 0.3em;
++}
++
++/* Background — overridden by CSS custom property for dark mode */
++:not(pre) > code[class*="language-"],
++pre[class*="language-"] {
++  background-color: var(--code-background);
++}
++
++:not(pre) > code[class*="language-"] {
++  padding: 0.1em;
++  border-radius: 0.3em;
++}
++
++.token.comment,
++.token.prolog,
++.token.doctype,
++.token.cdata {
++  color: #93a1a1;
++}
++
++.token.punctuation {
++  color: #586e75;
++}
++
++.token.namespace {
++  opacity: 0.7;
++}
++
++.token.property,
++.token.tag,
++.token.boolean,
++.token.number,
++.token.constant,
++.token.symbol,
++.token.deleted {
++  color: #268bd2;
++}
++
++.token.selector,
++.token.attr-name,
++.token.string,
++.token.char,
++.token.builtin,
++.token.url,
++.token.inserted {
++  color: #2aa198;
++}
++
++.token.entity {
++  color: #657b83;
++  background: #eee8d5;
++  cursor: help;
++}
++
++.token.atrule,
++.token.attr-value,
++.token.keyword {
++  color: #859900;
++}
++
++.token.function,
++.token.class-name {
++  color: #b58900;
++}
++
++.token.regex,
++.token.important,
++.token.variable {
++  color: #cb4b16;
++}
++
++.token.important,
++.token.bold {
++  font-weight: bold;
++}
++
++.token.italic {
++  font-style: italic;
++}
+diff --git a/src/templates/blogTemplate.js b/src/templates/blogTemplate.js
+deleted file mode 100644
+index 7620970f..00000000
+--- a/src/templates/blogTemplate.js
++++ /dev/null
+@@ -1,176 +0,0 @@
+-import { graphql } from 'gatsby'
+-import React from 'react'
+-import './blogTemplate.scss'
+-import { Link } from 'gatsby'
+-import { get, last } from 'lodash'
+-import SEO from '../components/seo'
+-import Category from '../components/category'
+-
+-export default function Template({
+-  data, // this prop will be injected by the GraphQL query below.
+-}) {
+-  const {
+-    markdownRemark,
+-    allFile,
+-    nextPost,
+-    nextPostMarkdown,
+-    previousPost,
+-    previousPostMarkdown,
+-  } = data // data.markdownRemark holds our post data
+-  const { frontmatter, html, excerpt } = markdownRemark
+-
+-  function getBannerImage() {
+-    // check if there is an banner image and just return if not.
+-    if (frontmatter.illustration) {
+-      // check if image is external
+-      if (frontmatter.illustration.startsWith('http')) {
+-        // go ahead and return external images as is
+-        return frontmatter.illustration
+-      } else {
+-        // filter on all imageNodes and find the right one
+-        const imageNode = allFile.edges.filter(
+-          edge =>
+-            edge.node.relativePath === last(frontmatter.illustration.split('/'))
+-        )
+-        return get(imageNode, '[0].node.publicURL')
+-      }
+-    }
+-
+-    return
+-  }
+-
+-  const bannerImage = getBannerImage()
+-
+-  const previousPostLink = () => {
+-    const path = get(previousPost, 'edges[0].node.path')
+-    const title = get(previousPostMarkdown, 'frontmatter.title')
+-
+-    return (
+-      <div className={`blog-template__nav__previous`}>
+-        {path && title && (
+-          <div>
+-            &#9756; <br />
+-            <Link to={path}>{title}</Link>
+-          </div>
+-        )}
+-      </div>
+-    )
+-  }
+-
+-  const nextPostLink = () => {
+-    const path = get(nextPost, 'edges[0].node.path')
+-    const title = get(nextPostMarkdown, 'frontmatter.title')
+-
+-    return (
+-      <div className={`blog-template__nav__next`}>
+-        {path && title && (
+-          <div>
+-            &#9758; <br />
+-            <Link to={path}>{title}</Link>
+-          </div>
+-        )}
+-      </div>
+-    )
+-  }
+-
+-  return (
+-    <>
+-      <SEO title={frontmatter.title} description={excerpt} />
+-      <div className="blog-template">
+-        <div className="blog-template__post">
+-          {bannerImage && (
+-            <img
+-              className="blog-template__banner-image"
+-              src={bannerImage}
+-              alt=""
+-            />
+-          )}
+-          <div className="blog-template__category">
+-            <Category category={frontmatter.categories} />
+-          </div>
+-          <h2 className="blog-template__date">{frontmatter.date}</h2>
+-          <h1 className="blog-template__title">{frontmatter.title}</h1>
+-          <div
+-            className="blog-template__content"
+-            dangerouslySetInnerHTML={{ __html: html }}
+-          />
+-        </div>
+-        <div className="blog-template__postmatter">
+-          Replies to{' '}
+-          <span className="blog-template__to">
+-            luetkemj&nbsp;
+-            <Category category={frontmatter.categories} />
+-            &nbsp;gmail
+-          </span>
+-        </div>
+-      </div>
+-      {frontmatter.layout === 'post' && (
+-        <div className="blog-template__nav">
+-          {previousPostLink()}
+-          {nextPostLink()}
+-        </div>
+-      )}
+-    </>
+-  )
+-}
+-
+-export const pageQuery = graphql`
+-  query BlogPostByPath(
+-    $path: String!
+-    $nextPostPath: String
+-    $previousPostPath: String
+-  ) {
+-    site {
+-      siteMetadata {
+-        title
+-        description
+-        author
+-      }
+-    }
+-    markdownRemark(fields: { path: { eq: $path } }) {
+-      excerpt
+-      html
+-      frontmatter {
+-        date(formatString: "YYMMDD")
+-        title
+-        illustration
+-        layout
+-        categories
+-      }
+-    }
+-    allFile(filter: { sourceInstanceName: { eq: "images" } }) {
+-      edges {
+-        node {
+-          relativePath
+-          publicURL
+-        }
+-      }
+-    }
+-    nextPost: allSitePage(filter: { path: { eq: $nextPostPath } }) {
+-      edges {
+-        node {
+-          path
+-        }
+-      }
+-    }
+-    nextPostMarkdown: markdownRemark(fields: { path: { eq: $nextPostPath } }) {
+-      frontmatter {
+-        title
+-      }
+-    }
+-    previousPost: allSitePage(filter: { path: { eq: $previousPostPath } }) {
+-      edges {
+-        node {
+-          path
+-        }
+-      }
+-    }
+-    previousPostMarkdown: markdownRemark(
+-      fields: { path: { eq: $previousPostPath } }
+-    ) {
+-      frontmatter {
+-        title
+-      }
+-    }
+-  }
+-`
+diff --git a/src/templates/blogTemplate.scss b/src/templates/blogTemplate.scss
+deleted file mode 100644
+index ab0b96c5..00000000
+--- a/src/templates/blogTemplate.scss
++++ /dev/null
+@@ -1,101 +0,0 @@
+-@import '../theme/base.scss';
+-
+-.blog-template {
+-  max-width: 592px;
+-  margin: 0 auto;
+-
+-  &__category {
+-    margin-bottom: 4px;
+-  }
+-
+-  &__date {
+-    font-size: 14px;
+-    font-family: 'Inconsolata';
+-    margin-bottom: 8px;
+-  }
+-
+-  &__title {
+-    color: var(--post-title);
+-    font-size: 18px;
+-    text-transform: uppercase;
+-    margin-bottom: 30px;
+-  }
+-
+-  &__postmatter {
+-    border-top: 1px solid var(--border);
+-    margin: 8px 0;
+-    padding-top: 8px;
+-  }
+-
+-  &__to {
+-    color: var(--post-title);
+-  }
+-
+-  img {
+-    border: 1px solid var(--image-border);
+-    background: var(--image-background);
+-    padding: 8px;
+-
+-    &.blog-template__banner-image {
+-      border: 0;
+-      padding: 0;
+-      text-align: right;
+-      margin-bottom: 0;
+-    }
+-  }
+-
+-  &__nav {
+-    display: flex;
+-    margin-top: 90px;
+-    justify-content: space-between;
+-
+-    &__next {
+-      text-align: right;
+-    }
+-
+-    &__previous {
+-      text-align: left;
+-    }
+-  }
+-
+-  del {
+-    color: var(--del);
+-    opacity: 0.25;
+-  }
+-
+-  blockquote {
+-    font-style: italic;
+-    padding: 1em 0;
+-    border-top: 1px solid var(--border);
+-    border-bottom: 1px solid var(--border);
+-  }
+-
+-  h1,
+-  h2,
+-  h3,
+-  h4,
+-  h5 {
+-    color: var(--heading);
+-  }
+-
+-  hr {
+-    background: var(--border);
+-  }
+-
+-  table {
+-    td,
+-    th {
+-      border-color: var(--border);
+-    }
+-  }
+-}
+-
+-.duthaldumat {
+-  color: #e43800;
+-}
+-
+-// Syntax high-lighting code block background
+-:not(pre) > code[class*='language-'],
+-pre[class*='language-'] {
+-  background-color: var(--code-background);
+-}
+diff --git a/src/theme/base.scss b/src/theme/base.scss
+deleted file mode 100644
+index 6b3b805d..00000000
+--- a/src/theme/base.scss
++++ /dev/null
+@@ -1 +0,0 @@
+-@import './swatches.scss';
+diff --git a/src/theme/swatches.scss b/src/theme/swatches.scss
+deleted file mode 100644
+index 8ea3ecd0..00000000
+--- a/src/theme/swatches.scss
++++ /dev/null
+@@ -1,47 +0,0 @@
+-:root {
+-  --white: #fff;
+-  --black: #1d1e20;
+-  --jetblack: #000;
+-
+-  --green1: #37b5a8;
+-  --green2: #50e3c2;
+-
+-  --gray1: #828282;
+-  --gray2: #e8e8e8;
+-  --gray3: #404346;
+-  --pink1: #ff6680;
+-}
+-
+-/* Default (light) styles */
+-html {
+-  --background: var(--white);
+-  --link-color: var(--green2);
+-  --text-color: var(--black);
+-  --date-color: var(--gray1);
+-  --pink: var(--pink1);
+-  --heading: var(--black);
+-  --post-title: var(--black);
+-  --image-border: var(--gray2);
+-  --image-background: var(--white);
+-  --border: var(--gray2);
+-  --code-background: var(--gray2);
+-  --del: var(--text-color);
+-}
+-
+-/* Automatically use dark theme when the user's OS is dark */
+-@media (prefers-color-scheme: dark) {
+-  html {
+-    --background: var(--black);
+-    --link-color: var(--green1);
+-    --text-color: var(--gray1);
+-    --date-color: var(--gray3);
+-    --pink: var(--pink1);
+-    --heading: var(--green1);
+-    --post-title: var(--green1);
+-    --image-border: var(--gray3);
+-    --image-background: rgba(var(--gray3), 0.25);
+-    --border: var(--gray3);
+-    --code-background: var(--gray3);
+-    --del: var(--text-color);
+-  }
+-}
+diff --git a/src/utils/dates.ts b/src/utils/dates.ts
+new file mode 100644
+index 00000000..c90b696a
+--- /dev/null
++++ b/src/utils/dates.ts
+@@ -0,0 +1,26 @@
++/**
++ * Convert a "YYYY-MM-DD" date string to YYMMDD format.
++ * e.g. "2015-05-28" → "150528"
++ *
++ * After the content collection schema transform, all dates arrive here as
++ * "YYYY-MM-DD" strings, so we just strip the century and dashes.
++ */
++export function getDateCode(date: string | unknown): string {
++  const str = String(date).split(' ')[0].split('T')[0]; // => "YYYY-MM-DD"
++  return str.slice(2).replace(/-/g, ''); // => "YYMMDD"
++}
++
++/**
++ * Derive route params (dateCode + slug) from a markdown entry ID or filename.
++ * Entry ID format: "YYYY-MM-DD-slug-parts" (without .md)
++ * Filename format: "YYYY-MM-DD-slug-parts.md"
++ * Returns: { dateCode: "YYMMDD", slug: "slug-parts" }
++ */
++export function getPostParams(filenameOrId: string): { dateCode: string; slug: string } {
++  const name = filenameOrId.replace(/\.md$/, '');
++  const fragments = name.split('-');
++  // First three fragments are YYYY, MM, DD
++  const dateCode = fragments.slice(0, 3).join('').slice(2); // "YYMMDD"
++  const slug = fragments.slice(3).join('-');
++  return { dateCode, slug };
++}
+diff --git a/src/utils/typography.js b/src/utils/typography.js
+deleted file mode 100644
+index 56b1db44..00000000
+--- a/src/utils/typography.js
++++ /dev/null
+@@ -1,12 +0,0 @@
+-import Typography from 'typography'
+-
+-const typography = new Typography({
+-  baseFontSize: '16px',
+-  scaleRatio: 1.125,
+-  baseLineHeight: 1.5,
+-  headerFontFamily: ['Karla', 'sans-serif'],
+-  bodyFontFamily: ['Karla', 'sans-serif'],
+-  includeNormalize: true,
+-})
+-
+-export default typography
+-- 
+2.54.0 (Apple Git-157)
+

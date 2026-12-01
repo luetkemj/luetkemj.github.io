@@ -1,0 +1,15 @@
+{
+  "name": "luetkemj",
+  "short_name": "luetkemj",
+  "start_url": "/",
+  "background_color": "#1d1e20",
+  "theme_color": "#1d1e20",
+  "display": "minimal-ui",
+  "icons": [
+    {
+      "src": "/images/luetkemj.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ]
+}

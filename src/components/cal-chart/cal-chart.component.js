@@ -2,7 +2,7 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import classnames from 'classNames'
 
-import './cal-chart.component.scss'
+
 
 export default function Runs({ data }) {
   return (

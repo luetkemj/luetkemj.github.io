@@ -1,0 +1,23 @@
+---
+interface Props {
+  category?: string;
+}
+
+const { category = '' } = Astro.props;
+
+const catMap: Record<string, string> = {
+  code: '💻',
+  life: '🏠',
+  dnd: '🧙',
+  running: '🏃',
+  gamedev: '🕹️',
+  yearend: '📅',
+  creativity: '✨',
+  gaming: '🎮',
+  dophs: '👻',
+};
+
+const emoji = catMap[category] ?? '';
+---
+
+<span>{emoji}</span>

@@ -1,0 +1,128 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import ListItem from '../components/ListItem.astro';
+import { getDateCode, getPostParams } from '../utils/dates';
+
+const allPosts = await getCollection('posts');
+
+const posts = allPosts
+  .map((entry) => {
+    const { dateCode, slug } = getPostParams(entry.id);
+    return {
+      path: `/${dateCode}/${slug}`,
+      title: entry.data.title,
+      date: getDateCode(entry.data.date),
+      category: entry.data.categories,
+      rawDate: entry.data.date,
+    };
+  })
+  .sort((a, b) => {
+    // DESC by date string (YYYY-MM-DD format sorts lexicographically)
+    return String(b.rawDate).localeCompare(String(a.rawDate));
+  });
+---
+
+<Layout title="luetkemj">
+  <div class="index">
+    <section>
+      <h2 class="index__header">Posts</h2>
+      <ul class="index__post-list">
+        {posts.map((post) => (
+          <ListItem
+            path={post.path}
+            title={post.title}
+            date={post.date}
+            category={post.category}
+          />
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="index__header">Comics</h2>
+      <ul class="index__post-list">
+        <ListItem
+          external
+          path="http://www.webtoons.com/en/challenge/mallow-chalie/list?title_no=3458"
+          title="Mallow Chalie"
+        />
+        <ListItem path="/comics/strong-man" title="Strong Man" />
+        <ListItem
+          external
+          path="http://www.makingcomics.com/2014/01/18/get-started-already"
+          title="Get Started Already!"
+        />
+        <ListItem path="/comics/inner-dialogue" title="Inner Dialogue" />
+        <ListItem
+          path="/comics/inner-dialogue-outtakes"
+          title="Inner Dialogue Outtakes"
+        />
+        <ListItem
+          external
+          path="http://www.makingcomics.com/2014/01/01/taste-vs-ability"
+          title="Taste VS Ability"
+        />
+        <ListItem path="/comics/robert" title="Robert" />
+        <ListItem
+          external
+          path="http://www.topshelfcomix.com/ts2.0/baby_dragons_ch1/"
+          title="Baby Dragons Are No Fun - Part 1"
+        />
+        <ListItem
+          external
+          path="http://www.topshelfcomix.com/ts2.0/baby_dragons_ch2/"
+          title="Baby Dragons Are No Fun - Part 2"
+        />
+        <ListItem
+          path="/comics/rip-smokey-the-cat"
+          title="RIP Smokey the Cat"
+        />
+        <ListItem
+          path="/comics/are-you-awake-bunny-rabbit"
+          title="Are You Awake Bunny Rabbit?"
+        />
+        <ListItem path="/comics/fiesta" title="Fiesta" />
+      </ul>
+
+      <h2 class="index__header">Games</h2>
+      <ul class="index__post-list">
+        <ListItem
+          external
+          path="https://luetkemj.github.io/gobs-o-goblins/"
+          title="Gobs O' Goblins"
+        />
+        <ListItem
+          external
+          path="https://luetkemj.github.io/snail6/"
+          title="Covered In Blood"
+        />
+        <ListItem
+          external
+          path="https://luetkemj.github.io/snail5/"
+          title="Snail 5"
+        />
+        <ListItem
+          external
+          path="https://luetkemj.github.io/snail4/"
+          title="Snail 4"
+        />
+        <ListItem
+          external
+          path="https://luetkemj.github.io/snail2/"
+          title="Snail 2"
+        />
+        <ListItem
+          external
+          path="https://luetkemj.github.io/snail/"
+          title="Snail"
+        />
+        <ListItem
+          external
+          path="https://luetkemj.github.io/snerv/"
+          title="Snerv"
+        />
+      </ul>
+    </section>
+  </div>
+</Layout>

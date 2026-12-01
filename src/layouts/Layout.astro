@@ -1,0 +1,94 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Sprinkles from '../components/Sprinkles.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const siteTitle = 'luetkemj';
+const siteDescription = 'Change Is Good';
+const siteUrl = 'https://luetkemj.github.io';
+const siteAuthor = 'mark luetke';
+
+const { title, description = siteDescription } = Astro.props;
+
+const pageTitle = title === siteTitle ? title : `${title} · ${siteTitle}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:creator" content={siteAuthor} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- Fonts -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css?family=Karla:400,400i,700,700i"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css?family=Inconsolata"
+    />
+
+    <!-- Web Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#1d1e20" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/images/luetkemj.png" />
+
+    <!-- Google Analytics (UA-19986266-1) -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=UA-19986266-1"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', 'UA-19986266-1', {
+        anonymize_ip: true,
+      });
+    </script>
+  </head>
+  <body>
+    <div class="layout__wrapper">
+      <div class="layout__sprinkles">
+        <Sprinkles />
+      </div>
+
+      <div class="layout__header">
+        <Header />
+      </div>
+
+      <div class="layout__content">
+        <div>
+          <slot />
+        </div>
+      </div>
+
+      <Footer />
+    </div>
+  </body>
+</html>
