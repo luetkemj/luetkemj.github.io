@@ -1,317 +1,63 @@
-<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta http-equiv="x-ua-compatible" content="ie=edge"/><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/><style id="typography.js">html{font-family:sans-serif;-ms-text-size-adjust:100%;-webkit-text-size-adjust:100%}body{margin:0}article,aside,details,figcaption,figure,footer,header,main,menu,nav,section,summary{display:block}audio,canvas,progress,video{display:inline-block}audio:not([controls]){display:none;height:0}progress{vertical-align:baseline}[hidden],template{display:none}a{background-color:transparent;}a:active,a:hover{outline-width:0}abbr[title]{border-bottom:none;text-decoration:underline;text-decoration:underline dotted}b,strong{font-weight:inherit;font-weight:bolder}dfn{font-style:italic}h1{font-size:2em;margin:.67em 0}mark{background-color:#ff0;color:#000}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}img{border-style:none}svg:not(:root){overflow:hidden}code,kbd,pre,samp{font-family:monospace,monospace;font-size:1em}figure{margin:1em 40px}hr{box-sizing:content-box;height:0;overflow:visible}button,input,optgroup,select,textarea{font:inherit;margin:0}optgroup{font-weight:700}button,input{overflow:visible}button,select{text-transform:none}[type=reset],[type=submit],button,html [type=button]{-webkit-appearance:button}[type=button]::-moz-focus-inner,[type=reset]::-moz-focus-inner,[type=submit]::-moz-focus-inner,button::-moz-focus-inner{border-style:none;padding:0}[type=button]:-moz-focusring,[type=reset]:-moz-focusring,[type=submit]:-moz-focusring,button:-moz-focusring{outline:1px dotted ButtonText}fieldset{border:1px solid silver;margin:0 2px;padding:.35em .625em .75em}legend{box-sizing:border-box;color:inherit;display:table;max-width:100%;padding:0;white-space:normal}textarea{overflow:auto}[type=checkbox],[type=radio]{box-sizing:border-box;padding:0}[type=number]::-webkit-inner-spin-button,[type=number]::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}[type=search]::-webkit-search-cancel-button,[type=search]::-webkit-search-decoration{-webkit-appearance:none}::-webkit-input-placeholder{color:inherit;opacity:.54}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}html{font:100%/1.5 'Karla',sans-serif;box-sizing:border-box;overflow-y:scroll;}*{box-sizing:inherit;}*:before{box-sizing:inherit;}*:after{box-sizing:inherit;}body{color:hsla(0,0%,0%,0.8);font-family:'Karla',sans-serif;font-weight:normal;word-wrap:break-word;font-kerning:normal;-moz-font-feature-settings:"kern", "liga", "clig", "calt";-ms-font-feature-settings:"kern", "liga", "clig", "calt";-webkit-font-feature-settings:"kern", "liga", "clig", "calt";font-feature-settings:"kern", "liga", "clig", "calt";}img{max-width:100%;margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;}h1{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;color:inherit;font-family:'Karla',sans-serif;font-weight:bold;text-rendering:optimizeLegibility;font-size:1.125rem;line-height:1.1;}h2{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;color:inherit;font-family:'Karla',sans-serif;font-weight:bold;text-rendering:optimizeLegibility;font-size:1.07323rem;line-height:1.1;}h3{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;color:inherit;font-family:'Karla',sans-serif;font-weight:bold;text-rendering:optimizeLegibility;font-size:1.04824rem;line-height:1.1;}h4{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;color:inherit;font-family:'Karla',sans-serif;font-weight:bold;text-rendering:optimizeLegibility;font-size:1rem;line-height:1.1;}h5{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;color:inherit;font-family:'Karla',sans-serif;font-weight:bold;text-rendering:optimizeLegibility;font-size:0.97672rem;line-height:1.1;}h6{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;color:inherit;font-family:'Karla',sans-serif;font-weight:bold;text-rendering:optimizeLegibility;font-size:0.96528rem;line-height:1.1;}hgroup{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;}ul{margin-left:1.5rem;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;list-style-position:outside;list-style-image:none;}ol{margin-left:1.5rem;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;list-style-position:outside;list-style-image:none;}dl{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;}dd{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;}p{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;}figure{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;}pre{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;font-size:0.85rem;line-height:1.5rem;}table{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;font-size:1rem;line-height:1.5rem;border-collapse:collapse;width:100%;}fieldset{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;}blockquote{margin-left:1.5rem;margin-right:1.5rem;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;}form{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;}noscript{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;}iframe{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;}hr{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:calc(1.5rem - 1px);background:hsla(0,0%,0%,0.2);border:none;height:1px;}address{margin-left:0;margin-right:0;margin-top:0;padding-bottom:0;padding-left:0;padding-right:0;padding-top:0;margin-bottom:1.5rem;}b{font-weight:bold;}strong{font-weight:bold;}dt{font-weight:bold;}th{font-weight:bold;}li{margin-bottom:calc(1.5rem / 2);}ol li{padding-left:0;}ul li{padding-left:0;}li > ol{margin-left:1.5rem;margin-bottom:calc(1.5rem / 2);margin-top:calc(1.5rem / 2);}li > ul{margin-left:1.5rem;margin-bottom:calc(1.5rem / 2);margin-top:calc(1.5rem / 2);}blockquote *:last-child{margin-bottom:0;}li *:last-child{margin-bottom:0;}p *:last-child{margin-bottom:0;}li > p{margin-bottom:calc(1.5rem / 2);}code{font-size:0.85rem;line-height:1.5rem;}kbd{font-size:0.85rem;line-height:1.5rem;}samp{font-size:0.85rem;line-height:1.5rem;}abbr{border-bottom:1px dotted hsla(0,0%,0%,0.5);cursor:help;}acronym{border-bottom:1px dotted hsla(0,0%,0%,0.5);cursor:help;}abbr[title]{border-bottom:1px dotted hsla(0,0%,0%,0.5);cursor:help;text-decoration:none;}thead{text-align:left;}td,th{text-align:left;border-bottom:1px solid hsla(0,0%,0%,0.12);font-feature-settings:"tnum";-moz-font-feature-settings:"tnum";-ms-font-feature-settings:"tnum";-webkit-font-feature-settings:"tnum";padding-left:1rem;padding-right:1rem;padding-top:0.75rem;padding-bottom:calc(0.75rem - 1px);}th:first-child,td:first-child{padding-left:0;}th:last-child,td:last-child{padding-right:0;}</style><meta name="generator" content="Gatsby 4.24.0"/><meta data-react-helmet="true" name="description" content="This update has been a long time coming. First the updates to the game. Then a brief discussion on why it has all been a big waste of time…"/><meta data-react-helmet="true" property="og:title" content="The Test Is Over"/><meta data-react-helmet="true" property="og:description" content="This update has been a long time coming. First the updates to the game. Then a brief discussion on why it has all been a big waste of time…"/><meta data-react-helmet="true" property="og:type" content="website"/><meta data-react-helmet="true" name="twitter:card" content="summary"/><meta data-react-helmet="true" name="twitter:creator" content="mark luetke"/><meta data-react-helmet="true" name="twitter:title" content="The Test Is Over"/><meta data-react-helmet="true" name="twitter:description" content="This update has been a long time coming. First the updates to the game. Then a brief discussion on why it has all been a big waste of time…"/><meta name="theme-color" content="#1d1e20"/><style data-href="/styles.11bd20662e6251e86ac4.css" data-identity="gatsby-global-css">.header{padding:24px}.header__masthead{align-items:flex-start;display:flex;justify-content:space-between}.header__masthead a{color:var(--link-color);text-decoration:none;transition:color .15s ease}.header__masthead__logo{margin-left:24px;width:74px}.header__masthead__logo fill{color:var(--link-color)}@media screen and (min-width:360px){.header__masthead__logo{width:84px}}@media screen and (min-width:420px){.header__masthead__logo{width:88px}}@media screen and (min-width:460px){.header__masthead__logo{width:auto}}.header__masthead__name{font-size:18px;margin-bottom:8px}.header__masthead__tagline{font-size:16px;letter-spacing:1px;text-transform:uppercase}.footer{align-items:center;border-top:1px solid var(--border);color:var(--text-color);display:flex;flex-direction:column-reverse;margin-top:90px;padding:30px 24px 24px}@media screen and (min-width:650px){.footer{flex-direction:row;justify-content:space-between}}.footer__heart{color:var(--pink);order:1}@media screen and (min-width:650px){.footer__heart{order:0}}.footer__list{list-style:none;margin:0}.footer__list-item{display:inline}.footer__list-item:after{content:" ~ "}.footer__list-item:last-child:after{display:none}*{box-sizing:border-box}html{-ms-text-size-adjust:100%;-webkit-text-size-adjust:100%;background:var(--background);color:var(--text-color);font-family:sans-serif}body{margin:0}a{color:var(--link-color);text-decoration:none}.layout__wrapper{color:var(--text-color);display:flex;flex-direction:column;min-height:100vh}.layout__sprinkles{position:fixed}.layout__header{position:fixed;width:100vw}.layout__content{flex:1 1;margin:183px auto 0;max-width:960px;padding:0 1.0875rem 1.45rem;width:100%}.layout__content h1,.layout__content h2,.layout__content h3,.layout__content h4,.layout__content h5{color:var(--heading)}.layout__content>div{background:var(--background);position:relative;z-index:1}.iframe{overflow:hidden;padding-top:56.25%;position:relative;width:100%}.iframe iframe{bottom:0;height:100%;left:0;position:absolute;right:0;top:0;width:100%}code[class*=language-],pre[class*=language-]{word-wrap:normal;color:#657b83;font-family:Consolas,Monaco,Andale Mono,Ubuntu Mono,monospace;font-size:1em;-webkit-hyphens:none;hyphens:none;line-height:1.5;-o-tab-size:4;tab-size:4;text-align:left;white-space:pre;word-break:normal;word-spacing:normal}code[class*=language-] ::selection,code[class*=language-]::selection,pre[class*=language-] ::selection,pre[class*=language-]::selection{background:#073642}pre[class*=language-]{border-radius:.3em;margin:.5em 0;overflow:auto;padding:1em}:not(pre)>code[class*=language-],pre[class*=language-]{background-color:#fdf6e3}:not(pre)>code[class*=language-]{border-radius:.3em;padding:.1em}.token.cdata,.token.comment,.token.doctype,.token.prolog{color:#93a1a1}.token.punctuation{color:#586e75}.token.namespace{opacity:.7}.token.boolean,.token.constant,.token.deleted,.token.number,.token.property,.token.symbol,.token.tag{color:#268bd2}.token.attr-name,.token.builtin,.token.char,.token.inserted,.token.selector,.token.string,.token.url{color:#2aa198}.token.entity{background:#eee8d5;color:#657b83}.token.atrule,.token.attr-value,.token.keyword{color:#859900}.token.class-name,.token.function{color:#b58900}.token.important,.token.regex,.token.variable{color:#cb4b16}.token.bold,.token.important{font-weight:700}.token.italic{font-style:italic}.token.entity{cursor:help}.blog-template{margin:0 auto;max-width:592px}.blog-template__category{margin-bottom:4px}.blog-template__date{font-family:Inconsolata;font-size:14px;margin-bottom:8px}.blog-template__title{color:var(--post-title);font-size:18px;margin-bottom:30px;text-transform:uppercase}.blog-template__postmatter{border-top:1px solid var(--border);margin:8px 0;padding-top:8px}.blog-template__to{color:var(--post-title)}.blog-template img{background:var(--image-background);border:1px solid var(--image-border);padding:8px}.blog-template img.blog-template__banner-image{border:0;margin-bottom:0;padding:0;text-align:right}.blog-template__nav{display:flex;justify-content:space-between;margin-top:90px}.blog-template__nav__next{text-align:right}.blog-template__nav__previous{text-align:left}.blog-template del{color:var(--del);opacity:.25}.blog-template blockquote{border-bottom:1px solid var(--border);border-top:1px solid var(--border);font-style:italic;padding:1em 0}.blog-template h1,.blog-template h2,.blog-template h3,.blog-template h4,.blog-template h5{color:var(--heading)}.blog-template hr{background:var(--border)}.blog-template table td,.blog-template table th{border-color:var(--border)}.duthaldumat{color:#e43800}:not(pre)>code[class*=language-],pre[class*=language-]{background-color:var(--code-background)}.list-item{align-items:baseline;display:grid;line-height:1.4;margin-bottom:0;position:relative}.list-item:hover{background-color:var(--link-color)}.list-item:hover .list-item__date,.list-item:hover .list-item__link{color:var(--background)}.list-item:after{background:var(--background);bottom:0;content:"";display:block;height:1px;position:absolute;width:100%}.list-item--with-date{grid-template-columns:8ch 1fr}.list-item__date{color:var(--date-color);font-family:Inconsolata;font-size:14px;padding-right:1ch}.list-item__link{color:var(--text-color);font-family:Karla;font-size:18px}:root{--white:#fff;--black:#1d1e20;--jetblack:#000;--green1:#37b5a8;--green2:#50e3c2;--gray1:#828282;--gray2:#e8e8e8;--gray3:#404346;--pink1:#ff6680}html{--background:var(--white);--link-color:var(--green2);--text-color:var(--black);--date-color:var(--gray1);--pink:var(--pink1);--heading:var(--black);--post-title:var(--black);--image-border:var(--gray2);--image-background:var(--white);--border:var(--gray2);--code-background:var(--gray2);--del:var(--text-color)}@media(prefers-color-scheme:dark){html{--background:var(--black);--link-color:var(--green1);--text-color:var(--gray1);--date-color:var(--gray3);--pink:var(--pink1);--heading:var(--green1);--post-title:var(--green1);--image-border:var(--gray3);--image-background:rgba(var(--gray3),0.25);--border:var(--gray3);--code-background:var(--gray3);--del:var(--text-color)}}@media screen and (min-width:650px){.index{grid-column-gap:24px;display:grid;grid-template-columns:1fr 1fr}}.index__header{border-bottom:1px solid var(--border);color:var(--heading);font-size:16px;font-weight:700;line-height:1.4;margin-bottom:0;text-transform:uppercase}.index__post-list{list-style-type:none;margin:0 0 1.7em}</style><title data-react-helmet="true">The Test Is Over · luetkemj</title><link data-react-helmet="true" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Karla:400,400i,700,700i"/><link data-react-helmet="true" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inconsolata"/><link rel="icon" href="/favicon-32x32.png?v=1831991e0e0c9cc03aa10eca078afa54" type="image/png"/><link rel="manifest" href="/manifest.webmanifest" crossorigin="anonymous"/><link rel="apple-touch-icon" sizes="48x48" href="/icons/icon-48x48.png?v=1831991e0e0c9cc03aa10eca078afa54"/><link rel="apple-touch-icon" sizes="72x72" href="/icons/icon-72x72.png?v=1831991e0e0c9cc03aa10eca078afa54"/><link rel="apple-touch-icon" sizes="96x96" href="/icons/icon-96x96.png?v=1831991e0e0c9cc03aa10eca078afa54"/><link rel="apple-touch-icon" sizes="144x144" href="/icons/icon-144x144.png?v=1831991e0e0c9cc03aa10eca078afa54"/><link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192x192.png?v=1831991e0e0c9cc03aa10eca078afa54"/><link rel="apple-touch-icon" sizes="256x256" href="/icons/icon-256x256.png?v=1831991e0e0c9cc03aa10eca078afa54"/><link rel="apple-touch-icon" sizes="384x384" href="/icons/icon-384x384.png?v=1831991e0e0c9cc03aa10eca078afa54"/><link rel="apple-touch-icon" sizes="512x512" href="/icons/icon-512x512.png?v=1831991e0e0c9cc03aa10eca078afa54"/><link rel="preconnect" href="https://www.google-analytics.com"/><link rel="dns-prefetch" href="https://www.google-analytics.com"/><link rel="alternate" type="application/rss+xml" title="luetkemj" href="/feed.xml"/></head><body><div id="___gatsby"><div style="outline:none" tabindex="-1" id="gatsby-focus-wrapper"><div class="layout__wrapper"><div class="layout__sprinkles"><div style="position:absolute;z-index:-1"><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:49px;color:#50E3C2;transform:rotate(329deg) translate(-9vh, -27vw);opacity:0.1930173542860213">L</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:96px;color:#50E3C2;transform:rotate(292deg) translate(-24vh, -3vw);opacity:0.14355602552272084">U</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:58px;color:#50E3C2;transform:rotate(267deg) translate(-11vh, -29vw);opacity:0.15012920736004765">E</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:80px;color:#50E3C2;transform:rotate(298deg) translate(-22vh, 50vw);opacity:0.05311218803223662">T</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:37px;color:#50E3C2;transform:rotate(189deg) translate(9vh, 23vw);opacity:0.14540429030999524">K</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:43px;color:#50E3C2;transform:rotate(52deg) translate(-42vh, 47vw);opacity:0.1302196566591931">E</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:78px;color:#50E3C2;transform:rotate(72deg) translate(-17vh, -27vw);opacity:0.07131024311182746">M</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:35px;color:#50E3C2;transform:rotate(293deg) translate(35vh, 40vw);opacity:0.10300934503243166">J</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:89px;color:#50E3C2;transform:rotate(204deg) translate(30vh, -40vw);opacity:0.17639244308994645"> </div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:82px;color:#50E3C2;transform:rotate(335deg) translate(47vh, 38vw);opacity:0.10078411148814614">~</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:18px;color:#50E3C2;transform:rotate(267deg) translate(-11vh, 0vw);opacity:0.06595540894408675"> </div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:79px;color:#50E3C2;transform:rotate(18deg) translate(-45vh, 24vw);opacity:0.10278971646479637">C</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:70px;color:#50E3C2;transform:rotate(360deg) translate(37vh, 4vw);opacity:0.09928999192676591">h</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:30px;color:#50E3C2;transform:rotate(307deg) translate(23vh, -26vw);opacity:0.0672984775196272">a</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:18px;color:#50E3C2;transform:rotate(242deg) translate(-40vh, 39vw);opacity:0.1365116811147019">n</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:39px;color:#50E3C2;transform:rotate(11deg) translate(49vh, -20vw);opacity:0.06694732912312268">g</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:66px;color:#50E3C2;transform:rotate(295deg) translate(35vh, -28vw);opacity:0.08881511690051683">e</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:18px;color:#50E3C2;transform:rotate(175deg) translate(-48vh, 7vw);opacity:0.11231909725625316"> </div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:67px;color:#50E3C2;transform:rotate(14deg) translate(34vh, -12vw);opacity:0.09968016587859643">~</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:29px;color:#50E3C2;transform:rotate(190deg) translate(16vh, -43vw);opacity:0.1786941107287794"> </div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:35px;color:#50E3C2;transform:rotate(154deg) translate(-27vh, 42vw);opacity:0.13637702011325448">I</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:46px;color:#50E3C2;transform:rotate(137deg) translate(2vh, -34vw);opacity:0.06800967417623621">s</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:10px;color:#50E3C2;transform:rotate(278deg) translate(-47vh, 34vw);opacity:0.15807871226301268"> </div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:46px;color:#50E3C2;transform:rotate(345deg) translate(6vh, -37vw);opacity:0.11247148647101193">~</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:18px;color:#50E3C2;transform:rotate(129deg) translate(31vh, 50vw);opacity:0.06111594485118434"> </div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:47px;color:#50E3C2;transform:rotate(276deg) translate(28vh, 13vw);opacity:0.0676089254371027">G</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:12px;color:#50E3C2;transform:rotate(316deg) translate(19vh, 40vw);opacity:0.17323042461412982">o</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:93px;color:#50E3C2;transform:rotate(326deg) translate(-47vh, 2vw);opacity:0.07625656086397468">o</div><div style="position:absolute;display:inline-block;transition:all 1000ms ease-in-out;font-size:67px;color:#50E3C2;transform:rotate(123deg) translate(-19vh, 19vw);opacity:0.07398956685282157">d</div></div></div><div class="layout__header"><div class="header"><div class="header__masthead"><a href="/"><img class="header__masthead__name" src="/static/luetkemj-2e0ab633cd460705d65d5cfe0ffef56d.svg" alt="luetkemj"/><h2 class="header__masthead__tagline">change is good</h2></a><img class="header__masthead__logo" src="/static/logo-stamp-dbafb79b2edb0c1a2f3abf758eed1f95.svg" alt="luetkemj logo"/></div></div></div><div class="layout__content"><div class="blog-template"><div class="blog-template__post"><div class="blog-template__category"><span>🕹️</span></div><h2 class="blog-template__date">210208</h2><h1 class="blog-template__title">The Test Is Over</h1><div class="blog-template__content"><p>This update has been a long time coming. First the updates to the game. Then a brief discussion on why it has all been a big waste of time. (Not really)</p>
-<p>To make this a bit easier to digest, I'm going to group features together logically as opposed to presenting them in order of development.</p>
-<h2>Deploys!</h2>
-<p>Finally got reliable deploys working. I got fed up with all the issues I was having with so called "no config" config solutions. When it comes down to it, as soon as you get past the most basic tutorial project, you do actually have to write some configuration. All the no config solutions tend to be black-boxy, whereas webpack for all it's complexity is an open book. At the expense of longer dev-server compile times, I get reliable deploys that I actually understand! 🚀</p>
-<h2>A Focus On UI</h2>
+<!DOCTYPE html><html lang="en"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Test Is Over · luetkemj</title><meta name="description" content="Change Is Good"><!-- Open Graph --><meta property="og:title" content="The Test Is Over"><meta property="og:description" content="Change Is Good"><meta property="og:type" content="website"><!-- Twitter --><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="mark luetke"><meta name="twitter:title" content="The Test Is Over"><meta name="twitter:description" content="Change Is Good"><!-- Fonts --><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Karla:400,400i,700,700i"><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inconsolata"><!-- Web Manifest --><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#1d1e20"><!-- Favicon --><link rel="icon" type="image/png" href="/images/luetkemj.png"><!-- Google Analytics (UA-19986266-1) --><script async src="https://www.googletagmanager.com/gtag/js?id=UA-19986266-1"></script><link rel="stylesheet" href="/_astro/_slug_.CrOQgko2.css"><script type="module">window.dataLayer=window.dataLayer||[];function n(){dataLayer.push(arguments)}n("js",new Date);n("config","UA-19986266-1",{anonymize_ip:!0});const d="LUETKEMJ ~ Change ~ Is ~ Good",h=d.split(""),o=document.getElementById("sprinkles");o&&h.forEach(e=>{const t=document.createElement("div"),s=Math.floor(Math.random()*86)+10,a=50,r=Math.floor(Math.random()*(a*2+1))-a,l=Math.floor(Math.random()*(a*2+1))-a,i=Math.floor(Math.random()*361),c=Math.random()*.15+.05;t.style.position="absolute",t.style.display="inline-block",t.style.transition="all 1000ms ease-in-out",t.style.fontSize=`${s}px`,t.style.color="#50E3C2",t.style.transform=`rotate(${i}deg) translate(${r}vh, ${l}vw)`,t.style.opacity=String(c),t.textContent=e,o.appendChild(t)});
+</script></head> <body> <div class="layout__wrapper"> <div class="layout__sprinkles"> <div id="sprinkles" style="position: absolute; z-index: -1;"></div>  </div> <div class="layout__header"> <div class="header"> <div class="header__masthead"> <a href="/"> <img class="header__masthead__name" src="/assets/svg/luetkemj.svg" alt="luetkemj"> <h2 class="header__masthead__tagline">change is good</h2> </a> <img class="header__masthead__logo" src="/assets/svg/logo-stamp.svg" alt="luetkemj logo"> </div> </div> </div> <div class="layout__content"> <div>  <div class="blog-template"> <div class="blog-template__post">  <div class="blog-template__category"> <span>🕹️</span> </div> <h2 class="blog-template__date">210208</h2> <h1 class="blog-template__title">The Test Is Over</h1> <div class="blog-template__content"> <p>This update has been a long time coming. First the updates to the game. Then a brief discussion on why it has all been a big waste of time. (Not really)</p>
+<p>To make this a bit easier to digest, I’m going to group features together logically as opposed to presenting them in order of development.</p>
+<h2 id="deploys">Deploys!</h2>
+<p>Finally got reliable deploys working. I got fed up with all the issues I was having with so called “no config” config solutions. When it comes down to it, as soon as you get past the most basic tutorial project, you do actually have to write some configuration. All the no config solutions tend to be black-boxy, whereas webpack for all it’s complexity is an open book. At the expense of longer dev-server compile times, I get reliable deploys that I actually understand! 🚀</p>
+<h2 id="a-focus-on-ui">A Focus On UI</h2>
 <p>At this stage in the game, nearly every new feature requires extensive UI work. The goal of course is to get to a robust enough UI that additional features can plug into the existing interface with little to no effort.</p>
 <ul>
 <li><strong>Character Menu</strong></li>
 </ul>
-<p>Built mostly as a means to more easily debug anotomy and wielding. Doesn't get a lot of use or love at the moment. But it does exist.</p>
-<p><span
-      class="gatsby-resp-image-wrapper"
-      style="position: relative; display: block; margin-left: auto; margin-right: auto; max-width: 590px; margin-left: 0!important; margin-right: 0!important;"
-    >
-      <a
-    class="gatsby-resp-image-link"
-    href="/static/97e8ea559598f9e4cbde49b5a43cd560/4ad3a/dev-weekly-220207-1.png"
-    style="display: block"
-    target="_blank"
-    rel="noopener"
-  >
-    <span
-    class="gatsby-resp-image-background-image"
-    style="padding-bottom: 85.13513513513513%; position: relative; bottom: 0; left: 0; background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAARCAYAAADdRIy+AAAACXBIWXMAABYlAAAWJQFJUiTwAAABFklEQVQ4y62Tx46EQAxEmzTknHMQCIH4/9/zqIxm905zsGgM/WRX2UJVVQrDkPq+p7ZtKYoiUhSFhBBPQ5DjOFQUBbmuS5qmycD+gXVdk2EYsrAbiMrQ8jAMNI4j7ftOVVWxBE3TcD5JEn5f15Vz0zRxHndt26bP5/OTSlBZlnSeJ+uHj2ma8hkRxzHL4Xke5XnOYMTvjH/gAcDw469lJEzTJN/3ZVsXrF/XdXQcBy3LwnDkH7otuGQEWn3FFOiDKqHXay5nWUaWZb0DhGPzPL8Bu4GYOcwejMHYwGU4/3Brbpfh7rZtXC2GFPOl6/ozICq7rou3BBvzioaAQkc4LjGDNxA7idVD22hfusIgCLhKPKGdDPALKZJqXznQCckAAAAASUVORK5CYII='); background-size: cover; display: block;"
-  ></span>
-  <img
-        class="gatsby-resp-image-image"
-        alt="character menu"
-        title="character menu"
-        src="/static/97e8ea559598f9e4cbde49b5a43cd560/fcda8/dev-weekly-220207-1.png"
-        srcset="/static/97e8ea559598f9e4cbde49b5a43cd560/12f09/dev-weekly-220207-1.png 148w,
-/static/97e8ea559598f9e4cbde49b5a43cd560/e4a3f/dev-weekly-220207-1.png 295w,
-/static/97e8ea559598f9e4cbde49b5a43cd560/fcda8/dev-weekly-220207-1.png 590w,
-/static/97e8ea559598f9e4cbde49b5a43cd560/efc66/dev-weekly-220207-1.png 885w,
-/static/97e8ea559598f9e4cbde49b5a43cd560/4ad3a/dev-weekly-220207-1.png 1152w"
-        sizes="(max-width: 590px) 100vw, 590px"
-        style="width:100%;height:100%;margin:0;vertical-align:middle;position:absolute;top:0;left:0;"
-        loading="lazy"
-        decoding="async"
-      />
-  </a>
-    </span></p>
+<p>Built mostly as a means to more easily debug anotomy and wielding. Doesn’t get a lot of use or love at the moment. But it does exist.</p>
+<p><img  src="/_astro/dev-weekly-220207-1.UzXzyX6D_2lgKIH.webp" alt="character menu" width="1152" height="978" loading="lazy" decoding="async"></p>
 <ul>
 <li><strong>Dynamic Legend</strong></li>
 </ul>
-<p>This is a feature borrowed from Brogue that I consider essential. Basic in it's current form, lacking health bars and status effects, the utility of having a quickly accessible key for ascii graphics is immense.</p>
-<p>This legend shows each "legendable" entity within your field of vision and updates every turn.</p>
-<p><span
-      class="gatsby-resp-image-wrapper"
-      style="position: relative; display: block; margin-left: auto; margin-right: auto; max-width: 276px; margin-left: 0!important; margin-right: 0!important;"
-    >
-      <a
-    class="gatsby-resp-image-link"
-    href="/static/dbce465a90d1e217466ace420a420392/f2d11/dev-weekly-220207-2.png"
-    style="display: block"
-    target="_blank"
-    rel="noopener"
-  >
-    <span
-    class="gatsby-resp-image-background-image"
-    style="padding-bottom: 91.21621621621621%; position: relative; bottom: 0; left: 0; background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAASCAYAAABb0P4QAAAACXBIWXMAABYlAAAWJQFJUiTwAAACFElEQVQ4y61UV6saYRBdd1dX17VcW4wl3NiwYq9gISgYG9iVmAuWN1/8H7n/+YSZgLkhkLtCHoavzmHOzJkRDAYDBEH4f7bf7+Hz+WCz2TCdTpFKpRCNRpHJZBAKhdDr9VCpVFAul/UBvr7+QDQSgaZpWK1WGI/HaLfbGAwGuFwuOBwOvKc7XWw+fAzDZFL4YDQaYbFYIIoizGYzvF4vJEl6jHLik4U3Lpcbh8M31Ot1JJNJtFotZLNZjEYjXumPrghTn+1QZAFWqw2JRALBYJABm80m8vk8isUi3+kGFATTX5eyLLMz0af1Idpflgk4vUaoFg0vL9+5KOfzmQvU6XRQKpWY/na71RdhaxSB02eCLCkgCeVyOaZM0vF4PIjFYpyKeDyuDzD4/HTPD0nnV4FccDqd8Pv9sFqtUFVVP+3W1wi0Jwk2zYHb7Ybdbofr9crRkva63S6GwyFOpxPL6V1AVVMhygJkSWZnoulwOLhzFEWB3W7naClqXRGmnjWIggBRlOB2uxmEQAmAztR+1I66ZTNsumE2ClDMKtOdz+c4Ho9c5Wq1itlshsViwZ/fUibwt3YHtKl/JltXnv5l6UyWe5iM5FKr1XjSEM1CoYBwOIx0Os1GDoFAgKcSdRC1JEmq0Wj8BiTh0iCg3BE90mG/38d6vebRRaCkQXojBwLebDZc+eVyiclkws1wB3x4mrxjPwHNw7d1OrLNagAAAABJRU5ErkJggg=='); background-size: cover; display: block;"
-  ></span>
-  <img
-        class="gatsby-resp-image-image"
-        alt="dynamic legend"
-        title="dynamic legend"
-        src="/static/dbce465a90d1e217466ace420a420392/f2d11/dev-weekly-220207-2.png"
-        srcset="/static/dbce465a90d1e217466ace420a420392/12f09/dev-weekly-220207-2.png 148w,
-/static/dbce465a90d1e217466ace420a420392/f2d11/dev-weekly-220207-2.png 276w"
-        sizes="(max-width: 276px) 100vw, 276px"
-        style="width:100%;height:100%;margin:0;vertical-align:middle;position:absolute;top:0;left:0;"
-        loading="lazy"
-        decoding="async"
-      />
-  </a>
-    </span></p>
+<p>This is a feature borrowed from Brogue that I consider essential. Basic in it’s current form, lacking health bars and status effects, the utility of having a quickly accessible key for ascii graphics is immense.</p>
+<p>This legend shows each “legendable” entity within your field of vision and updates every turn.</p>
+<p><img  src="/_astro/dev-weekly-220207-2.BttTV55U_Z2e5cWu.webp" alt="dynamic legend" width="276" height="252" loading="lazy" decoding="async"></p>
 <ul>
 <li><strong>Log Improvements</strong></li>
 </ul>
-<p>The adventure log is better than it was but I'm definitely not satisfied with it's current state. Multiple logs can occur on the same turn, so they are now grouped accordingly. Multiple colors can also be used on a single line via a templating system I ported from an earlier game. Again, this is better, but still not great.</p>
-<p><span
-      class="gatsby-resp-image-wrapper"
-      style="position: relative; display: block; margin-left: auto; margin-right: auto; max-width: 590px; margin-left: 0!important; margin-right: 0!important;"
-    >
-      <a
-    class="gatsby-resp-image-link"
-    href="/static/34878d17a3341f9d5402d8656f2dc7b7/d6a46/dev-weekly-220207-3.png"
-    style="display: block"
-    target="_blank"
-    rel="noopener"
-  >
-    <span
-    class="gatsby-resp-image-background-image"
-    style="padding-bottom: 81.75675675675677%; position: relative; bottom: 0; left: 0; background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAQCAYAAAAWGF8bAAAACXBIWXMAABYlAAAWJQFJUiTwAAACOElEQVQ4y5WU2Y6bQBREu8FgFmP2hmbfHU+kSMn//9uJ6EjZpIwzDyV4aB3VvVW6wrIs4vuddVmYp5nH4xNaa+Ikpm07rlcfIcRHJLAuDm4Y4ocuXuDg+VeCIMRxbVzfwr4IPN/Htm0uQhBJgSffATpRSjzNtOuNvPFQdc66bCidMmzKfFWWUXkuky3YHUlqvQOU9wBvVfT7naL1qZuSZVmZppl9OxjGibtjM1mCb66ksl+NHEfcniP99idwHEe2baXre5Kry2ALvriS5hVQRiHBrun3iKL1qPQ58sowDGzb9hN4jvv1/4A+/qKZt4a6yZnmgaqqeDweRkVZ4FqWCaO0BDf5AigSj+uhWMaNcZh5Pp9kWca+HzweT2zL/lhtZBiSj5puLOgnbcac54X1GJi2huDmE94ibCFILEFuCVOffzsMLPJNsWwNTaeMujlH9QHNUKDymCYKmS6C9SJ5OBJtC+5SEFuCQP6dchBRrz3Tpqjbgrav6aaSaRno+5Eqy8nEj4RP2LlDRwiuQuAKYZz/6fAWoI+JZWvRbY0+oXOK7nLavqNMEhPGZ1eaUluvdijCgHTOTG2S0jP907oxCZ+V0UoRS8FxEbxdBMFLoH+hmDWt2V9N27bsx87b2xtd19FoTVfXLLViryv6piFJU8qyJM9z01el1G/Au0d9LBzrbq7NWZsTuq6rcVnVNbXWFFVldLo+r9QpKaU5Guf/r9o4V6IkQ5UlaZoSxzG+71MUhenjb49f6jtE12/iTeeywgAAAABJRU5ErkJggg=='); background-size: cover; display: block;"
-  ></span>
-  <img
-        class="gatsby-resp-image-image"
-        alt="log improvements"
-        title="log improvements"
-        src="/static/34878d17a3341f9d5402d8656f2dc7b7/fcda8/dev-weekly-220207-3.png"
-        srcset="/static/34878d17a3341f9d5402d8656f2dc7b7/12f09/dev-weekly-220207-3.png 148w,
-/static/34878d17a3341f9d5402d8656f2dc7b7/e4a3f/dev-weekly-220207-3.png 295w,
-/static/34878d17a3341f9d5402d8656f2dc7b7/fcda8/dev-weekly-220207-3.png 590w,
-/static/34878d17a3341f9d5402d8656f2dc7b7/efc66/dev-weekly-220207-3.png 885w,
-/static/34878d17a3341f9d5402d8656f2dc7b7/d6a46/dev-weekly-220207-3.png 1008w"
-        sizes="(max-width: 590px) 100vw, 590px"
-        style="width:100%;height:100%;margin:0;vertical-align:middle;position:absolute;top:0;left:0;"
-        loading="lazy"
-        decoding="async"
-      />
-  </a>
-    </span></p>
+<p>The adventure log is better than it was but I’m definitely not satisfied with it’s current state. Multiple logs can occur on the same turn, so they are now grouped accordingly. Multiple colors can also be used on a single line via a templating system I ported from an earlier game. Again, this is better, but still not great.</p>
+<p><img  src="/_astro/dev-weekly-220207-3.CZSnjEAk_LHhsy.webp" alt="log improvements" width="1008" height="822" loading="lazy" decoding="async"></p>
 <ul>
 <li><strong>Within Reach</strong></li>
 </ul>
 <p>The within reach menu was a bit of a rabbit hole that I went down. I got sick of going into my inventory to do this or that only to forget the exact layout of the map. That frustration only grew as I began to consider other ways of interacting with the environment beyond just getting and dropping. Pick pocketing, lock picking, drawing in dust, directional interactions - all made much easier, at least from a UI perspective, with a clear view on what exactly is within reach at all times.</p>
-<p>The 3x3 grid in the top right is a dynamic view of your location on the map. The center list is populated with all entities within reach regardless of their current order in the render stack. The description renders for the currently selected entity and it's grid location highlights in the top right to give you the clearest indication of the identity and location of each.</p>
-<p><span
-      class="gatsby-resp-image-wrapper"
-      style="position: relative; display: block; margin-left: auto; margin-right: auto; max-width: 590px; margin-left: 0!important; margin-right: 0!important;"
-    >
-      <a
-    class="gatsby-resp-image-link"
-    href="/static/f6d34625d2649cd55d2c907e2a0cdc70/9d6a9/dev-weekly-220207-4.png"
-    style="display: block"
-    target="_blank"
-    rel="noopener"
-  >
-    <span
-    class="gatsby-resp-image-background-image"
-    style="padding-bottom: 31.08108108108108%; position: relative; bottom: 0; left: 0; background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAGCAYAAADDl76dAAAACXBIWXMAABYlAAAWJQFJUiTwAAAAaUlEQVQY062QOQoAIQxFo7iNgtgpeP9zfvmCMM0MKSyykeRlERGBVqy1W77yOT8Q5xxqrUgpIYQAxjHG7dOeYu89WmsopfxChYrNB8jGN9AYswvpjzE0l+jO5cDe+z0gN5xz3gPyBZoNFylpesGeh7nLAAAAAElFTkSuQmCC'); background-size: cover; display: block;"
-  ></span>
-  <img
-        class="gatsby-resp-image-image"
-        alt="within reach"
-        title="within reach"
-        src="/static/f6d34625d2649cd55d2c907e2a0cdc70/fcda8/dev-weekly-220207-4.png"
-        srcset="/static/f6d34625d2649cd55d2c907e2a0cdc70/12f09/dev-weekly-220207-4.png 148w,
-/static/f6d34625d2649cd55d2c907e2a0cdc70/e4a3f/dev-weekly-220207-4.png 295w,
-/static/f6d34625d2649cd55d2c907e2a0cdc70/fcda8/dev-weekly-220207-4.png 590w,
-/static/f6d34625d2649cd55d2c907e2a0cdc70/efc66/dev-weekly-220207-4.png 885w,
-/static/f6d34625d2649cd55d2c907e2a0cdc70/c83ae/dev-weekly-220207-4.png 1180w,
-/static/f6d34625d2649cd55d2c907e2a0cdc70/9d6a9/dev-weekly-220207-4.png 2256w"
-        sizes="(max-width: 590px) 100vw, 590px"
-        style="width:100%;height:100%;margin:0;vertical-align:middle;position:absolute;top:0;left:0;"
-        loading="lazy"
-        decoding="async"
-      />
-  </a>
-    </span></p>
-<h2>Actions: Wield, Remove, and Quaff</h2>
+<p>The 3x3 grid in the top right is a dynamic view of your location on the map. The center list is populated with all entities within reach regardless of their current order in the render stack. The description renders for the currently selected entity and it’s grid location highlights in the top right to give you the clearest indication of the identity and location of each.</p>
+<p><img  src="/_astro/dev-weekly-220207-4.B7rgGOmW_28PSs7.webp" alt="within reach" width="2256" height="700" loading="lazy" decoding="async"></p>
+<h2 id="actions-wield-remove-and-quaff">Actions: Wield, Remove, and Quaff</h2>
 <p>Additional actions were implemented for (w)Wield, (r)Remove, (q)Quaff. Nothing too remarkable here - you can wield weapons, remove weapons, and drink liquids. Available actions are listed below the description of items in your inventory and the within reach menu.</p>
-<p>Additionally, in the UI there is now an inventory key. It's important to know what is being wielded, in which hand, and what if anything is on fire. Symbols are added to the list with a long form explanation in the description of each item.</p>
-<p><span
-      class="gatsby-resp-image-wrapper"
-      style="position: relative; display: block; margin-left: auto; margin-right: auto; max-width: 590px; margin-left: 0!important; margin-right: 0!important;"
-    >
-      <a
-    class="gatsby-resp-image-link"
-    href="/static/013bdc436a7ecd2fcf75ae5e4259b725/e431d/dev-weekly-220207-5.png"
-    style="display: block"
-    target="_blank"
-    rel="noopener"
-  >
-    <span
-    class="gatsby-resp-image-background-image"
-    style="padding-bottom: 22.972972972972975%; position: relative; bottom: 0; left: 0; background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAFCAYAAABFA8wzAAAACXBIWXMAABYlAAAWJQFJUiTwAAAAjUlEQVQY042PzQrDMAyDncT5m9slJOTQHsraS9//CTWaWwfbcvgQxkJI1FpDKRXMDCL6S4wR8zwjpYRSC4wxd89xHHhKBn8+vuCc72GXamWgte4opbrSeZ6I4TEUdmHZQWSCiPQiMUQ472AtI4QA2vcX8lTh2I8FWtsnX9Nzzv2+ebZtw7ouWNZluOUv3iRbaVhvbNkSAAAAAElFTkSuQmCC'); background-size: cover; display: block;"
-  ></span>
-  <img
-        class="gatsby-resp-image-image"
-        alt="within reach"
-        title="within reach"
-        src="/static/013bdc436a7ecd2fcf75ae5e4259b725/fcda8/dev-weekly-220207-5.png"
-        srcset="/static/013bdc436a7ecd2fcf75ae5e4259b725/12f09/dev-weekly-220207-5.png 148w,
-/static/013bdc436a7ecd2fcf75ae5e4259b725/e4a3f/dev-weekly-220207-5.png 295w,
-/static/013bdc436a7ecd2fcf75ae5e4259b725/fcda8/dev-weekly-220207-5.png 590w,
-/static/013bdc436a7ecd2fcf75ae5e4259b725/efc66/dev-weekly-220207-5.png 885w,
-/static/013bdc436a7ecd2fcf75ae5e4259b725/c83ae/dev-weekly-220207-5.png 1180w,
-/static/013bdc436a7ecd2fcf75ae5e4259b725/e431d/dev-weekly-220207-5.png 1882w"
-        sizes="(max-width: 590px) 100vw, 590px"
-        style="width:100%;height:100%;margin:0;vertical-align:middle;position:absolute;top:0;left:0;"
-        loading="lazy"
-        decoding="async"
-      />
-  </a>
-    </span></p>
-<h2>Dungeon Delving</h2>
-<p>Stairs themselves are nothing new but this go round has brought some significant learnings (and bugs). My previous games have mostly used geotic for an ecs library. With that brought a relatively simple pattern of serializing and storing each floor in some sort of database. Navigating stairs was as simple as creating/loading floors as needed. That pattern ran into some issues with bitecs - the new ecs I've been trying out. There's an outstanding bug in the serialization path in bitecs so saving and loading floors is off the table for now. Simply ignoring the issue and just delving deeper anyways, relying on the systems in place to just do the right thing only got me so far. Enemy AI quickly got mixed up across floors or just got bogged down trying to run for every enemy ever created.</p>
-<p>The solution was to create an "onCurrentMap" component. Moving floors requires a complex dance of removing the "onCurrentMap" component from everything, collecting every entity attached to any entity traversing floors, generating or loading the next floor, and then attaching the "onCurrentMap" component to all of those entities. In addition, every query requires the "onCurrentMap" component. This keeps the systems running against only the entities on the current map which not only prevents AI from getting confused accross floors but also keeps the general memory and computation requirements to a relatively even level.</p>
-<p>Unfortunately there is another outstanding bug in bitecs that causes it to crash after reaching the default maximum number of entities in a world. There is an api to expand that default, but again, bug. The serialization bug is preventing me from storing each level as it's own world, and the maximium entities bug is preventing me from working around it much longer. At the moment, I can delve to ~25 levels before crashing the game.</p>
+<p>Additionally, in the UI there is now an inventory key. It’s important to know what is being wielded, in which hand, and what if anything is on fire. Symbols are added to the list with a long form explanation in the description of each item.</p>
+<p><img  src="/_astro/dev-weekly-220207-5.CI0tzy8V_ZuFxDz.webp" alt="within reach" width="1882" height="430" loading="lazy" decoding="async"></p>
+<h2 id="dungeon-delving">Dungeon Delving</h2>
+<p>Stairs themselves are nothing new but this go round has brought some significant learnings (and bugs). My previous games have mostly used geotic for an ecs library. With that brought a relatively simple pattern of serializing and storing each floor in some sort of database. Navigating stairs was as simple as creating/loading floors as needed. That pattern ran into some issues with bitecs - the new ecs I’ve been trying out. There’s an outstanding bug in the serialization path in bitecs so saving and loading floors is off the table for now. Simply ignoring the issue and just delving deeper anyways, relying on the systems in place to just do the right thing only got me so far. Enemy AI quickly got mixed up across floors or just got bogged down trying to run for every enemy ever created.</p>
+<p>The solution was to create an “onCurrentMap” component. Moving floors requires a complex dance of removing the “onCurrentMap” component from everything, collecting every entity attached to any entity traversing floors, generating or loading the next floor, and then attaching the “onCurrentMap” component to all of those entities. In addition, every query requires the “onCurrentMap” component. This keeps the systems running against only the entities on the current map which not only prevents AI from getting confused accross floors but also keeps the general memory and computation requirements to a relatively even level.</p>
+<p>Unfortunately there is another outstanding bug in bitecs that causes it to crash after reaching the default maximum number of entities in a world. There is an api to expand that default, but again, bug. The serialization bug is preventing me from storing each level as it’s own world, and the maximium entities bug is preventing me from working around it much longer. At the moment, I can delve to ~25 levels before crashing the game.</p>
 <p>The developer of bitecs has been super responsive in the past and is currently in the process of a total rewrite, so I expect these issues to be ironed out eventually. But for now, there is no eta.</p>
-<h2>Dijkstra</h2>
-<p>Enemy ai relied entirely on aStar and was running into endless issues. It was slow and didn't work across floors. I'm sure the problems were how I was using it, not the algorithm itself, but in the moment I just decided to switch to dijkstra and move on. Dijkstra is far more useful overall and can do so much more than just pathing. Eventually I would like to combine the two algorithms like I have in the past. Dijkstra for basic ai and pathing to the general vacinity of a goal, and aStar for finishing the job.</p>
+<h2 id="dijkstra">Dijkstra</h2>
+<p>Enemy ai relied entirely on aStar and was running into endless issues. It was slow and didn’t work across floors. I’m sure the problems were how I was using it, not the algorithm itself, but in the moment I just decided to switch to dijkstra and move on. Dijkstra is far more useful overall and can do so much more than just pathing. Eventually I would like to combine the two algorithms like I have in the past. Dijkstra for basic ai and pathing to the general vacinity of a goal, and aStar for finishing the job.</p>
 <p>A new addition this time is a visualizer for debugging.</p>
-<p><span
-      class="gatsby-resp-image-wrapper"
-      style="position: relative; display: block; margin-left: auto; margin-right: auto; max-width: 590px; margin-left: 0!important; margin-right: 0!important;"
-    >
-      <a
-    class="gatsby-resp-image-link"
-    href="/static/bb584510a67241cf7b014ad2435a527d/e5503/dev-weekly-220207-6.png"
-    style="display: block"
-    target="_blank"
-    rel="noopener"
-  >
-    <span
-    class="gatsby-resp-image-background-image"
-    style="padding-bottom: 47.2972972972973%; position: relative; bottom: 0; left: 0; background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAJCAYAAAAywQxIAAAACXBIWXMAABYlAAAWJQFJUiTwAAABG0lEQVQoz42Q6U7EQAyDnXOm94pLwPu/p1Gm1QoESPvDaiZKPzsBAD4iy4nqQYgQqneJKtWU89G57K1mHwS2iRr5C+gt2JbGl4+V75+3EygAHUqF/A8twB99DR8mrTvnJU9gh/MNMw+0AS0DgzCgox6m6gSEJjZmSlb9C/jNpNIJNyQn+AAtCHYYXzGPWkTZ28GMhXscXHTiiuQGJ/wPYP28I0eies/wcYIn9FFXL6wxLDlrZy+TWrcAET/PUdELWOtWwoKuCAbAhDJwrpiaTOsjLcQIUYo7dVmprVPMKGrEdKUpUKW5ofEZncdIfSZf0bn7xjk3ujWaBs2CbkHzpNY3CxpEwu7HL9XNKm2Z+HVfG6oZuYRL5xt3gV9hWrl/myg33gAAAABJRU5ErkJggg=='); background-size: cover; display: block;"
-  ></span>
-  <img
-        class="gatsby-resp-image-image"
-        alt="within reach"
-        title="within reach"
-        src="/static/bb584510a67241cf7b014ad2435a527d/fcda8/dev-weekly-220207-6.png"
-        srcset="/static/bb584510a67241cf7b014ad2435a527d/12f09/dev-weekly-220207-6.png 148w,
-/static/bb584510a67241cf7b014ad2435a527d/e4a3f/dev-weekly-220207-6.png 295w,
-/static/bb584510a67241cf7b014ad2435a527d/fcda8/dev-weekly-220207-6.png 590w,
-/static/bb584510a67241cf7b014ad2435a527d/efc66/dev-weekly-220207-6.png 885w,
-/static/bb584510a67241cf7b014ad2435a527d/c83ae/dev-weekly-220207-6.png 1180w,
-/static/bb584510a67241cf7b014ad2435a527d/e5503/dev-weekly-220207-6.png 3140w"
-        sizes="(max-width: 590px) 100vw, 590px"
-        style="width:100%;height:100%;margin:0;vertical-align:middle;position:absolute;top:0;left:0;"
-        loading="lazy"
-        decoding="async"
-      />
-  </a>
-    </span></p>
+<p><img  src="/_astro/dev-weekly-220207-6.CI8fi8vn_S4e1h.webp" alt="within reach" width="3140" height="1486" loading="lazy" decoding="async"></p>
 <hr>
-<h2>Torches</h2>
+<h2 id="torches">Torches</h2>
 <p>How hard could it be to add a torch?</p>
 <p>Hoo-boy, was this ever a rabbit hole! The first requirement I set for myself in this journey was multiple light sources. A torch is an item, and items can be picked up and dropped. A torch on the ground should emit light. Thus multiple light sources were required.</p>
-<p>Torches don't just glow - they burn! So we needed a burning system. Things that burn turn to ash so I experimented with entropy, damage, and resistance systems. And of course something has to actually light the torch on fire. Why not flint?</p>
-<p>Adding flint to light the torch required the concept of applying one item to another. And this is where things began to really got out of hand. I had hoped to reuse concepts from an effects system I had previously written using geotic. Unfortunately that system relies on strings stored in components. Bitecs doesn't store strings on components for perf reasons - which I totally get. But I'm not hitting perf issues and don't expect to anytime soon. Create a comparable effects/apply system requires a total reengineering, so once again I kicked the can down the road. Not to mention all the UI work torches created - status keys in item descriptions to show what was burning as well as the entire within reach preview. And after solving all of that it's still not something I would consider done.</p>
-<p>Torches are going to be left as a humble mvp that technically does the thing. There are bugs and incomplete edges that for the most part I feel pretty good about. I learned a ton. It's just that it took about a month to add torches. Torches that provide light for the player. The player that could already see just fine...</p>
+<p>Torches don’t just glow - they burn! So we needed a burning system. Things that burn turn to ash so I experimented with entropy, damage, and resistance systems. And of course something has to actually light the torch on fire. Why not flint?</p>
+<p>Adding flint to light the torch required the concept of applying one item to another. And this is where things began to really got out of hand. I had hoped to reuse concepts from an effects system I had previously written using geotic. Unfortunately that system relies on strings stored in components. Bitecs doesn’t store strings on components for perf reasons - which I totally get. But I’m not hitting perf issues and don’t expect to anytime soon. Create a comparable effects/apply system requires a total reengineering, so once again I kicked the can down the road. Not to mention all the UI work torches created - status keys in item descriptions to show what was burning as well as the entire within reach preview. And after solving all of that it’s still not something I would consider done.</p>
+<p>Torches are going to be left as a humble mvp that technically does the thing. There are bugs and incomplete edges that for the most part I feel pretty good about. I learned a ton. It’s just that it took about a month to add torches. Torches that provide light for the player. The player that could already see just fine…</p>
 <p>Before torches:
-<span
-      class="gatsby-resp-image-wrapper"
-      style="position: relative; display: block; margin-left: auto; margin-right: auto; max-width: 354px; margin-left: 0!important; margin-right: 0!important;"
-    >
-      <a
-    class="gatsby-resp-image-link"
-    href="/static/2d0670c857aaa080550c78cb275fb8fb/8f50f/dev-weekly-220207-7.png"
-    style="display: block"
-    target="_blank"
-    rel="noopener"
-  >
-    <span
-    class="gatsby-resp-image-background-image"
-    style="padding-bottom: 71.62162162162163%; position: relative; bottom: 0; left: 0; background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAOCAYAAAAvxDzwAAAACXBIWXMAABYlAAAWJQFJUiTwAAAA7klEQVQ4y9VSua6DQBBb7hsESBwChCioOGo+gf//oYnsp3lKuhQpkmJlMZ7xeL0YY4x8+PyCoGVZ/HAch+i6LtHzPHK2bb/Unnt0RjWM7/sSx7EAh2EgcZ4nyeu6JEkS2bZNuq6TeZ5lXVfJsoyIRdM0sbcoij9RVQbqNogDwzB8cRUEAUXQpw4VUadDvdKzUBRFxDRNifd906VymNFlOqNm3nqUfd8Zx1uPAsvYCmyahtuRD8jjOMhBrKoqadtWlmVhDXmiF9nqbRgfhPQgbJAYBI7jyHrf9xSp65rh47plWVIgz/P/fH/ox/5qwQcKmiVKzCTp1wAAAABJRU5ErkJggg=='); background-size: cover; display: block;"
-  ></span>
-  <img
-        class="gatsby-resp-image-image"
-        alt="within reach"
-        title="within reach"
-        src="/static/2d0670c857aaa080550c78cb275fb8fb/8f50f/dev-weekly-220207-7.png"
-        srcset="/static/2d0670c857aaa080550c78cb275fb8fb/12f09/dev-weekly-220207-7.png 148w,
-/static/2d0670c857aaa080550c78cb275fb8fb/e4a3f/dev-weekly-220207-7.png 295w,
-/static/2d0670c857aaa080550c78cb275fb8fb/8f50f/dev-weekly-220207-7.png 354w"
-        sizes="(max-width: 354px) 100vw, 354px"
-        style="width:100%;height:100%;margin:0;vertical-align:middle;position:absolute;top:0;left:0;"
-        loading="lazy"
-        decoding="async"
-      />
-  </a>
-    </span></p>
+<img  src="/_astro/dev-weekly-220207-7.EFN0oDkt_Z1sFKf2.webp" alt="within reach" width="354" height="254" loading="lazy" decoding="async"></p>
 <p>After torches:
-<span
-      class="gatsby-resp-image-wrapper"
-      style="position: relative; display: block; margin-left: auto; margin-right: auto; max-width: 354px; margin-left: 0!important; margin-right: 0!important;"
-    >
-      <a
-    class="gatsby-resp-image-link"
-    href="/static/2d0670c857aaa080550c78cb275fb8fb/8f50f/dev-weekly-220207-7.png"
-    style="display: block"
-    target="_blank"
-    rel="noopener"
-  >
-    <span
-    class="gatsby-resp-image-background-image"
-    style="padding-bottom: 71.62162162162163%; position: relative; bottom: 0; left: 0; background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAOCAYAAAAvxDzwAAAACXBIWXMAABYlAAAWJQFJUiTwAAAA7klEQVQ4y9VSua6DQBBb7hsESBwChCioOGo+gf//oYnsp3lKuhQpkmJlMZ7xeL0YY4x8+PyCoGVZ/HAch+i6LtHzPHK2bb/Unnt0RjWM7/sSx7EAh2EgcZ4nyeu6JEkS2bZNuq6TeZ5lXVfJsoyIRdM0sbcoij9RVQbqNogDwzB8cRUEAUXQpw4VUadDvdKzUBRFxDRNifd906VymNFlOqNm3nqUfd8Zx1uPAsvYCmyahtuRD8jjOMhBrKoqadtWlmVhDXmiF9nqbRgfhPQgbJAYBI7jyHrf9xSp65rh47plWVIgz/P/fH/ox/5qwQcKmiVKzCTp1wAAAABJRU5ErkJggg=='); background-size: cover; display: block;"
-  ></span>
-  <img
-        class="gatsby-resp-image-image"
-        alt="within reach"
-        title="within reach"
-        src="/static/2d0670c857aaa080550c78cb275fb8fb/8f50f/dev-weekly-220207-7.png"
-        srcset="/static/2d0670c857aaa080550c78cb275fb8fb/12f09/dev-weekly-220207-7.png 148w,
-/static/2d0670c857aaa080550c78cb275fb8fb/e4a3f/dev-weekly-220207-7.png 295w,
-/static/2d0670c857aaa080550c78cb275fb8fb/8f50f/dev-weekly-220207-7.png 354w"
-        sizes="(max-width: 354px) 100vw, 354px"
-        style="width:100%;height:100%;margin:0;vertical-align:middle;position:absolute;top:0;left:0;"
-        loading="lazy"
-        decoding="async"
-      />
-  </a>
-    </span></p>
+<img  src="/_astro/dev-weekly-220207-7.EFN0oDkt_Z1sFKf2.webp" alt="within reach" width="354" height="254" loading="lazy" decoding="async"></p>
 <p>Worth it!</p>
-<h2>Why I'm gonna start over. Again.</h2>
-<p>I know. I commited to this one. It's been going on for months. Across the years even! But this ecs lib is too dogmatic for me. I miss events and storing strings in components and simple serialization that can be stored as JSON. When you get down to it, it's solving for problems I don't have.</p>
-<p>I've learned a TON with this one. Pixijs is faster and less buggy than my own implementation of canvas. Using a tile sheet of ascii characters is nicer than relying on web fonts.</p>
-<p>This was only supposed to be a pixi test and the test is over.</p></div></div><div class="blog-template__postmatter">Replies to<!-- --> <span class="blog-template__to">luetkemj <span>🕹️</span> gmail</span></div></div><div class="blog-template__nav"><div class="blog-template__nav__previous"><div>☜ <br/><a href="/211002/dev-weekly">Dev Weekly</a></div></div><div class="blog-template__nav__next"><div>☞ <br/><a href="/200418/unstuck-1">Unstuck #1 Eye Spy</a></div></div></div></div><div class="footer"><ul class="footer__list"><li class="footer__list-item"><a href="https://github.com/luetkemj">github</a></li><li class="footer__list-item"><a href="https://dophs.substack.com">substack</a></li></ul><div title="made with ♥ in FOCO" class="footer__heart">🏔️♥🏔️</div><ul class="footer__list"><li class="footer__list-item"><a href="/about">about</a></li><li class="footer__list-item"><a href="/feed.xml">rss</a></li></ul></div></div></div><div id="gatsby-announcer" style="position:absolute;top:0;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border:0" aria-live="assertive" aria-atomic="true"></div></div><script>
-  
-  function gaOptout(){document.cookie=disableStr+'=true; expires=Thu, 31 Dec 2099 23:59:59 UTC;path=/',window[disableStr]=!0}var gaProperty='UA-19986266-1',disableStr='ga-disable-'+gaProperty;document.cookie.indexOf(disableStr+'=true')>-1&&(window[disableStr]=!0);
-  if(!(parseInt(navigator.doNotTrack) === 1 || parseInt(window.doNotTrack) === 1 || parseInt(navigator.msDoNotTrack) === 1 || navigator.doNotTrack === "yes")) {
-    (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-    (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-    m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-    })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
-  }
-  if (typeof ga === "function") {
-    ga('create', 'UA-19986266-1', 'auto', {});
-      ga('set', 'anonymizeIp', true);
-      
-      
-      
-      
-      }</script><script id="gatsby-script-loader">/*<![CDATA[*/window.pagePath="/220207/dev-weekly";window.___webpackCompilationHash="f32c74503a5dc40f3fa8";/*]]>*/</script><script id="gatsby-chunk-mapping">/*<![CDATA[*/window.___chunkMapping={"polyfill":["/polyfill-95ba47a7edde421f65c6.js"],"app":["/app-9019c5ffdd3147ccd14d.js"],"component---cache-caches-gatsby-plugin-offline-app-shell-js":["/component---cache-caches-gatsby-plugin-offline-app-shell-js-9a074db15b262e358565.js"],"component---src-pages-404-js":["/component---src-pages-404-js-40219fe53bb75ef5fc16.js"],"component---src-pages-about-js":["/component---src-pages-about-js-282ba731921b3cc411aa.js"],"component---src-pages-contact-js":["/component---src-pages-contact-js-6d8e265dfcef9c29068e.js"],"component---src-pages-index-js":["/component---src-pages-index-js-818f4637c30dd1003b77.js"],"component---src-templates-blog-template-js":["/component---src-templates-blog-template-js-86f852f2797827655590.js"]};/*]]>*/</script><script src="/polyfill-95ba47a7edde421f65c6.js" nomodule=""></script><script src="/app-9019c5ffdd3147ccd14d.js" async=""></script><script src="/framework-c98d89b212eefb2990f9.js" async=""></script><script src="/webpack-runtime-119e56f77831c935a59d.js" async=""></script></body></html>
+<h2 id="why-im-gonna-start-over-again">Why I’m gonna start over. Again.</h2>
+<p>I know. I commited to this one. It’s been going on for months. Across the years even! But this ecs lib is too dogmatic for me. I miss events and storing strings in components and simple serialization that can be stored as JSON. When you get down to it, it’s solving for problems I don’t have.</p>
+<p>I’ve learned a TON with this one. Pixijs is faster and less buggy than my own implementation of canvas. Using a tile sheet of ascii characters is nicer than relying on web fonts.</p>
+<p>This was only supposed to be a pixi test and the test is over.</p> </div> </div> <div class="blog-template__postmatter">
+Replies to  <span class="blog-template__to">
+luetkemj&nbsp;<span>🕹️</span>&nbsp;gmail
+</span> </div> </div> <div class="blog-template__nav"> <div class="blog-template__nav__previous"> <div>
+&#9756;<br> <a href="/211002/dev-weekly">Dev Weekly</a> </div> </div> <div class="blog-template__nav__next"> <div>
+&#9758;<br> <a href="/200418/unstuck-1">Unstuck #1 Eye Spy</a> </div> </div> </div>  </div> </div> <div class="footer"> <ul class="footer__list"> <li class="footer__list-item"> <a href="https://github.com/luetkemj">github</a> </li> <li class="footer__list-item"> <a href="https://dophs.substack.com">substack</a> </li> </ul> <div title="made with ♥ in FOCO" class="footer__heart">🏔️♥🏔️</div> <ul class="footer__list"> <li class="footer__list-item"> <a href="/about">about</a> </li> <li class="footer__list-item"> <a href="/feed.xml">rss</a> </li> </ul> </div> </div> </body></html>
