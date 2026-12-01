@@ -7,4 +7,4 @@ categories: creativity
 
 ![](../../images/261201/IMG_5339.jpg)
 
-Working on a new zine project. A serial comic released as daily mini zines. "Daily" may be a bit ambitious, but we'll see. Many and often is probably more like it.
+Working on a new serial comic released as daily mini zines. "Daily" may be a bit ambitious, but we'll see. Many and often is probably more like it.
