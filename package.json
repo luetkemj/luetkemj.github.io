@@ -14,7 +14,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "deploy": "astro build && touch dist/.nojekyll && gh-pages --dist dist --branch master"
+    "deploy": "astro build && gh-pages --dist dist --branch master --dotfiles"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.0",
